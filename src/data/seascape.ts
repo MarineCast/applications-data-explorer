@@ -1,3 +1,5 @@
+import { resolveNativeProduct } from "./nativeProduct";
+import { AsyncCache } from "./asyncCache";
 import { biogenicHabitatFeatures, anthropogenicPublicValues } from "./biogenicHabitats";
 import { kelpFeatures } from "./kelp";
 import { seagrassFeatures } from "./seagrass";
@@ -54,6 +56,7 @@ export interface SeascapeFeature {
   circular?: boolean;
   signed?: boolean;
   seasonalContext?: {periods:Record<string,{season:string;period_start:string;period_end:string;issue_date:null}>;publicationLag:string};
+  sourceTemporalSupport?: string;
   tideEvents?: {stations:Record<string,{id:string;name:string;provider:string;timezone:string}>;mapping:Record<string,{station:string;distance_km:number;water_target_r8:string}>};
   categories?: (string | boolean | number)[];
   membershipColumn?: string;
@@ -67,11 +70,12 @@ export interface SeascapeFeature {
   measurement?: { quantity: "depth"; statistic: "mean"; positiveDirection: "down" };
 }
 export interface NativeProduct {
+  deferred?: { version: 1; snapshot: string; product: string; slice: string | null; columns: string[] };
   calendar?: Asset;
   nativeFeatures?: Asset;
   nativeGroups?: Record<string, {records:number;context_features:number}>;
   rows: number;
-  cells: Asset;
+  cells?: Asset;
   columns: Record<string, Asset>;
   memberships?: Record<string, MembershipBinding & { asset: Asset }>;
   sourceSha256: string;
@@ -121,6 +125,7 @@ interface Packed {
   indices?: number[];
 }
 export interface SeascapeLayer extends MapLayer {
+  qualifiersPending?: boolean;
   field: SeascapeFeature;
   catalog: SeascapeCatalog;
   qualifiers: Record<string, SourceValue[]>;
@@ -133,35 +138,21 @@ export interface SeascapeLayer extends MapLayer {
   riverInfluence?: InfluenceFrame;
   slice?: { axis: string; value: string; label: string };
 }
-const assets = new Map<string, Promise<unknown>>();
+type CachedAsset = { value: unknown; bytes: number };
+const assets = new AsyncCache<CachedAsset>(96, 64 * 1024 * 1024, entry => entry.bytes);
+const oceanAssets = new AsyncCache<CachedAsset>(12, 16 * 1024 * 1024, entry => entry.bytes);
 export async function checkedAsset(asset: Asset): Promise<unknown> {
   const key = `${asset.url}:${asset.sha256}`;
-  let pending = assets.get(key);
-  if (!pending) {
-    pending = (async () => {
-      const response = await fetch(asset.url);
-      if (!response.ok)
-        throw new Error(`Cannot read local data (${response.status}).`);
-      const bytes = await response.arrayBuffer();
-      const hash = Array.from(
-        new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-        (v) => v.toString(16).padStart(2, "0"),
-      ).join("");
-      if (hash !== asset.sha256)
-        throw new Error(
-          "Local data checksum mismatch. Retry the current files.",
-        );
-      return JSON.parse(new TextDecoder().decode(bytes));
-    })();
-    assets.set(key, pending);
-    // Daily Oceanography playback must not accumulate the full value history.
-    if (asset.url.startsWith("/local-data/seascape/ocean-")) {
-      const oceanKeys = [...assets.keys()].filter(k => k.startsWith("/local-data/seascape/ocean-"));
-      for (const old of oceanKeys.slice(0, Math.max(0, oceanKeys.length - 12))) assets.delete(old);
-    }
-    pending.catch(() => assets.delete(key));
-  }
-  return pending;
+  const cache = asset.url.startsWith("/local-data/seascape/ocean-") || asset.url.startsWith("/api/datasets/oceanography/") ? oceanAssets : assets;
+  const result = await cache.get(key, async () => {
+    const response = await fetch(asset.url);
+    if (!response.ok) throw new Error(`Cannot read local data (${response.status}).`);
+    const bytes = await response.arrayBuffer();
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), v => v.toString(16).padStart(2, "0")).join("");
+    if (hash !== asset.sha256) throw new Error("Local data checksum mismatch. Retry the current files.");
+    return { value: JSON.parse(new TextDecoder().decode(bytes)), bytes: bytes.byteLength };
+  });
+  return result.value;
 }
 export function decodeColumn(packed: Packed, rows: number): SourceValue[] {
   const values =
@@ -186,31 +177,34 @@ export function decodeColumn(packed: Packed, rows: number): SourceValue[] {
     throw new Error("Invalid source column or row count.");
   return values;
 }
-export async function loadSeascapeCatalog(): Promise<SeascapeCatalog> {
-  const response = await fetch("/local-data/seascape/catalog.json", {
-    cache: "no-store",
-  });
+export type NativeDataset = "seascape" | "governance" | "human" | "oceanography";
+export function loadSeascapeCatalog(signal?: AbortSignal): Promise<SeascapeCatalog> {
+  return loadDatasetCatalog("seascape", signal);
+}
+export async function loadDatasetCatalog(domain: NativeDataset, signal?: AbortSignal): Promise<SeascapeCatalog> {
+  const response = await fetch(`/api/datasets/${domain}/catalog`, { cache: "no-store", signal });
   if (!response.ok || !response.headers.get("content-type")?.includes("json"))
     throw new Error(
-      "Current Seascape files could not be read. Check Data/Seascape and retry.",
+      `Current ${domain} files could not be read. Check the local API and retry.`,
     );
-  const catalog = (await response.json()) as SeascapeCatalog | null;
+  const catalog = (await response.json()) as (SeascapeCatalog & { datasetApi?: {version: number; domain: string} }) | null;
   // The flat exporter has no publication receipt: this is a current source
   // snapshot, not a promoted release. Recognize its exact v2 contract only.
+  const component = domain !== "seascape" && catalog?.datasetApi?.version === 1 && catalog.datasetApi.domain === domain &&
+    catalog.receiptStatus === "validated local dataset" && Object.keys(catalog.datasets ?? {}).length === 1 && Boolean(catalog.datasets?.[domain]);
   const flat = catalog?.version === 2 &&
     catalog.receiptStatus === "current flat data" &&
     catalog.release === "current" && catalog.artifact === "Seascape area Parquets" &&
     catalog.datasets?.seascape?.status === "current area Parquets";
   if (
     !catalog || ![1, 2].includes(catalog.version) ||
-    !catalog.resolutions?.["6"] ||
-    !catalog.resolutions?.["8"] ||
+    (!component && (!catalog.resolutions?.["6"] || !catalog.resolutions?.["8"])) ||
     !Array.isArray(catalog.features) ||
-    !(flat || catalog.receiptStatus?.startsWith("published_") ||
+    !(component || flat || catalog.receiptStatus?.startsWith("published_") ||
       (catalog.version === 2 && catalog.receiptStatus?.startsWith("PASS_atomic_immutable_"))) ||
     (catalog.version === 2 && (!catalog.products || !catalog.datasets ||
       catalog.features.some((f) => !f.productId || !catalog.products?.[f.productId] ||
-        !f.dataset || !catalog.datasets?.[f.dataset])))
+        !f.dataset || !catalog.datasets?.[f.dataset] || (component && f.dataset !== domain))))
   )
     throw new Error("Unsupported seascape catalog.");
   if (catalog.version === 2) {
@@ -220,9 +214,16 @@ export async function loadSeascapeCatalog(): Promise<SeascapeCatalog> {
       if (!(field.dataset === "human" ? [7] : field.dataset === "oceanography" ? [5, 6] : [6, 8]).includes(field.resolution) || !Array.isArray(field.qualifiers) ||
         !products.length || ("slices" in base && !base.slices?.[base.defaultSlice]) ||
         products.some(product => !product || !Number.isInteger(product.rows) || product.rows < 1 ||
-          !product.cells?.url || !product.cells?.sha256 || !product.sourceSha256 ||
+          !product.sourceSha256 || (product.deferred ?
+            domain !== "seascape" || field.dataset !== "seascape" || product.deferred.version !== 1 ||
+            product.deferred.snapshot !== catalog.manifestSha256 || !/^[0-9a-f]{64}$/.test(product.deferred.snapshot) ||
+            product.deferred.product !== field.productId ||
+            ("slices" in base ? base.slices[product.deferred.slice ?? ""] !== product : product.deferred.slice !== null) ||
+            !Array.isArray(product.deferred.columns) ||
+            [field.column ?? field.id, ...field.qualifiers].some(column => !product.deferred!.columns.includes(column))
+          : !product.cells?.url || !product.cells?.sha256 ||
           (field.geometryGroup ? [] : field.membershipColumn ? [...field.qualifiers] : [field.column ?? field.id, ...field.qualifiers]).some(column =>
-            !product.columns?.[column]?.url || !product.columns?.[column]?.sha256)))
+            !product.columns?.[column]?.url || !product.columns?.[column]?.sha256))))
         throw new Error(`Invalid native product or column binding for ${field.id}. Check the current source product and retry.`);
       if (field.geometryGroup && (field.dataset !== "human" || field.kind !== "categorical" ||
           products.some(p => !p.nativeFeatures?.url || !p.nativeFeatures.sha256 || p.nativeGroups?.[field.geometryGroup!]?.records !== field.rows)))
@@ -246,16 +247,16 @@ export async function loadSeascapeCatalog(): Promise<SeascapeCatalog> {
   catalog.features = biogenicHabitatFeatures(catalog.features);
   return catalog;
 }
-const supports = new Map<string, Promise<Cell[]>>();
+const supports = new AsyncCache<Cell[]>(16);
 async function loadCells(
   product: NativeProduct,
   res: NativeResolution,
 ): Promise<Cell[]> {
-  const key = `${product.cells.sha256}:${res}:${product.sourceSha256}:${product.rows}`;
-  let pending = supports.get(key);
-  if (!pending) {
-    pending = (async () => {
-      const data = (await checkedAsset(product.cells)) as {
+  if (!product.cells) throw new Error("Native support has not been loaded.");
+  const cellAsset = product.cells;
+  const key = `${cellAsset.sha256}:${res}:${product.sourceSha256}:${product.rows}`;
+  return supports.get(key, async () => {
+      const data = (await checkedAsset(cellAsset)) as {
         ids: string[];
         resolution: number;
         sourceSha256: string;
@@ -280,11 +281,7 @@ async function loadCells(
           zone: lat >= 48.5 ? ("north" as const) : ("south" as const),
         };
       });
-    })();
-    supports.set(key, pending);
-    pending.catch(() => supports.delete(key));
-  }
-  return pending;
+    });
 }
 /** Original source column only, for temporal summaries; same checked native support. */
 export async function loadSeascapeValues(catalog: SeascapeCatalog, field: SeascapeFeature, selectedSlice?: string): Promise<ReadonlyMap<string, SourceValue>> {
@@ -294,7 +291,9 @@ export async function loadSeascapeValues(catalog: SeascapeCatalog, field: Seasca
   }
   const base = field.productId ? catalog.products?.[field.productId] : catalog.resolutions[String(field.resolution)];
   if (!base) throw new Error("Missing native product binding.");
-  const product = "slices" in base ? base.slices[selectedSlice ?? base.defaultSlice] : base;
+  const metadata = "slices" in base ? base.slices[selectedSlice ?? base.defaultSlice] : base;
+  if (!metadata) throw new Error("Unavailable source slice.");
+  const product = await resolveNativeProduct(metadata, field, false);
   if (!product) throw new Error("Unavailable source slice.");
   const asset = product.columns[field.column ?? field.id];
   if (!asset) throw new Error("Missing source column binding.");
@@ -309,12 +308,15 @@ export async function loadSeascapeLayer(
   catalog: SeascapeCatalog,
   field: SeascapeFeature,
   selectedSlice?: string,
+  options: { details?: boolean; signal?: AbortSignal } = {},
 ): Promise<SeascapeLayer> {
   const base: NativeProduct | SlicedProduct | undefined = field.productId ? catalog.products?.[field.productId] : catalog.resolutions[String(field.resolution)];
   if (!base) throw new Error("Missing native product binding.");
   const sliceValue = "slices" in base ? selectedSlice ?? base.defaultSlice : undefined;
-  const product = "slices" in base ? base.slices[sliceValue!] : base;
-  if (!product) throw new Error("Unavailable source slice.");
+  const metadata = "slices" in base ? base.slices[sliceValue!] : base;
+  if (!metadata) throw new Error("Unavailable source slice.");
+  const details = !metadata.deferred || options.details !== false;
+  const product = await resolveNativeProduct(metadata, field, details, options.signal);
   if (field.geometryGroup) {
     if (!product.nativeFeatures || product.nativeGroups?.[field.geometryGroup]?.records !== field.rows) throw new Error("Missing Human native geometry binding.");
     const humanGeometry = decodeHumanGeometry(await checkedAsset(product.nativeFeatures), field.geometryGroup, field.rows);
@@ -344,7 +346,7 @@ export async function loadSeascapeLayer(
       slice:{axis:"UTC event day",value:sliceValue!,label:product.label??sliceValue!}};
   }
   const column = field.column ?? field.id;
-  const columns = [column, ...field.qualifiers.filter((q) => q !== column)];
+  const columns = [column, ...(details ? field.qualifiers.filter((q) => q !== column) : [])];
   if (columns.some((q) => !product.columns[q])) throw new Error("Missing source column binding.");
   const [cells, payloads] = await Promise.all([
     loadCells(product, field.resolution),
@@ -393,8 +395,9 @@ export async function loadSeascapeLayer(
     catalog,
     governanceMemberships: support?.governanceMemberships,
     index: new Map(cells.map((c, i) => [c.id, i])),
+    qualifiersPending: !details && field.qualifiers.some(q => q !== column),
     qualifiers: Object.fromEntries(
-      field.qualifiers.map((q) => [q, decoded[q]]),
+      field.qualifiers.filter(q => q in decoded).map((q) => [q, decoded[q]]),
     ),
   };
 }

@@ -6,7 +6,7 @@ Seascape, Governance, Human, Meteorology, Orca and Hydrology retain their existi
 
 The current Seascape folder includes an independently retained `research/` directory and native seagrass date-support columns. Final-file roster validation now ignores subdirectories, and native date/timestamp support is encoded as lossless ISO strings, with original Arrow types preserved. These fields stay in source support rather than becoming categorical map variables.
 
-`Data/viewshed/READINESS.json` still declares no completed pair product. Its retained qualified pilot remains available. A delivered `Data/viewshed/runtime.json` with the producer's source/model metadata and land/water/pair Parquets is detected automatically; matching `components/` weights are supported. Explicit server-only `VIEWSHED_PILOT` and `VIEWSHED_COMPONENTS` can select another completed output. An incomplete new delivery fails rather than reviving old weights. No visibility weights are inferred from land-source geometry alone.
+The October check used the retained pilot. Current Viewshed delivery, fallback behavior, and browser checks are described in [regional Viewshed QA](viewshed-regional.md).
 
 ## HTTP service update — 2026-10-25
 

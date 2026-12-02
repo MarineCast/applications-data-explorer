@@ -19,6 +19,16 @@ PRODUCTS['glorys12-currents']={'resolution':5,'units':'m/s','metrics':[
 PRODUCTS['enso-roni']={'resolution':5,'units':'degree_C','metrics':[('roni_c','ENSO · seasonal regional context','°C',True)]}
 PRODUCTS['tide-events']={'resolution':6,'units':'event timestamps (UTC and offset-bearing local ISO8601)','metrics':[(m,'Tide event times','',False) for m in ['high_tide_times_utc','low_tide_times_utc','high_tide_local_times','low_tide_local_times']]}
 
+LIVEOCEAN_MODEL = 'LiveOcean cas7_t0_x4b'
+LIVEOCEAN_TEMPORAL_SUPPORT = '71-hour Godin low-pass centred on daily noon label'
+for field, metric, units, label, display in (
+    ('salinity', 'reference_salinity_g_kg', 'g kg-1', 'Reference salinity', 'g/kg'),
+    ('oxygen', 'dissolved_oxygen_mmol_m3', 'mmol oxygen m-3', 'Dissolved oxygen', 'mmol oxygen/m³'),
+    ('nitrate', 'nitrate_mmol_m3', 'mmol nitrogen m-3', 'Nitrate', 'mmol nitrogen/m³'),
+):
+    PRODUCTS[f'liveocean-{field}'] = {'resolution': 6, 'units': units,
+        'metrics': [(metric, f'{label} · LiveOcean (surface)', display, False)]}
+
 
 def append_oceanography(exporter,catalog,root):
     # The live API uses Store directly. This helper explicitly exports selected

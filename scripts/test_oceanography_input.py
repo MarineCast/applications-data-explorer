@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,19 +14,21 @@ class OceanographyTests(unittest.TestCase):
         self.root = Path(self.temp.name)/'source'; self.root.mkdir()
         source=Path(__file__).resolve().parents[3]/'Data/Oceanography'
         catalog=json.loads((source/'catalog.json').read_text())
+        shutil.copyfile(source/'liveocean-lineage.json', self.root/'liveocean-lineage.json')
         from datetime import date
         for e in catalog['products']:
             first,last=('2009-01-31','2009-03-31') if e['id']=='enso-roni' else ('2024-07-01','2024-07-03')
             table=pq.read_table(source/e['path'],filters=[('date','>=',date.fromisoformat(first)),('date','<=',date.fromisoformat(last))])
             if e['id']=='enso-roni':e['qualification']['periods']=e['qualification']['periods'][:3]
             pq.write_table(table,self.root/e['path'])
+            e.update(sha256=digest(self.root/e['path']),row_count=table.num_rows,date_start=first,date_end=last)
+            if e['id'].startswith('liveocean-'):continue
             stats={}
             for metric in e.get('metrics',[e['metric']]):
                 values=table[metric].to_pylist();present=[v for v in values if v is not None]
                 stats[metric]={'nonnull':len(present),'null':len(values)-len(present)}
                 if e['id']=='tide-events':stats[metric]['events']=sum(map(len,present))
                 else:stats[metric].update(minimum=min(present) if present else None,maximum=max(present) if present else None)
-            e.update(sha256=digest(self.root/e['path']),row_count=table.num_rows,date_start=first,date_end=last)
             if 'statistics' in e:e['statistics']=stats
             else:e.update(stats[e['metric']])
         (self.root/'catalog.json').write_text(json.dumps(catalog))
@@ -35,7 +38,7 @@ class OceanographyTests(unittest.TestCase):
         append_oceanography(Exporter(self.out,'test'),c,self.root)
         return c
     def test_actual_full_area_exact_readback(self):
-        c=self.run_reader(); self.assertEqual(len(c['features']),16)
+        c=self.run_reader(); self.assertEqual(len(c['features']),19)
         self.assertTrue({'Sea Surface Temperature','Chlorophyll'}<={f['name'] for f in c['features']})
         self.assertEqual({f['family'] for f in c['features']},{'Ocean Conditions'})
         for f in c['features']:

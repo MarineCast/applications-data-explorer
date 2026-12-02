@@ -87,13 +87,13 @@ export function decodeOrcaSightings(payload:unknown,catalog:OrcaCatalog,allowFix
   }
   return {catalog,records:Object.freeze([...records.values()]),grid:Object.freeze([...grid])};
 }
-export async function loadOrcaData(allowFixture=false):Promise<OrcaData|undefined>{
-  const response=await fetch("/local-data/orca/catalog.json",{cache:"no-store"});
+export async function loadOrcaData(allowFixture=false, signal?: AbortSignal):Promise<OrcaData|undefined>{
+  const response=await fetch("/local-data/orca/catalog.json",{cache:"no-store",signal});
   if (response.status >= 500) { const detail = await response.json() as {error?: string}; throw new Error(detail.error || "Current Orca files could not be read."); }
   if(!response.ok||!response.headers.get("content-type")?.includes("json"))return undefined;
   const catalog=await response.json() as OrcaCatalog;
   if(!catalog.events?.url?.startsWith("/local-data/orca/")||!/^[a-f0-9]{64}$/.test(catalog.events.sha256))return error("event asset binding");
-  const asset=await fetch(catalog.events.url);if(!asset.ok)return error("event asset unavailable");
+  const asset=await fetch(catalog.events.url, {signal});if(!asset.ok)return error("event asset unavailable");
   const bytes=await asset.arrayBuffer(),sha=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
   if(sha!==catalog.events.sha256)return error("event checksum mismatch");
   return decodeOrcaSightings(JSON.parse(new TextDecoder().decode(bytes)),catalog,allowFixture);

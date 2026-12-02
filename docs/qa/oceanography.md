@@ -205,3 +205,16 @@ approximately 1.5–1.7 GB. Initial combined catalog validation still takes seve
 minutes; this is not a cold-start performance claim. Existing Human source
 unavailability remains unrelated. See [exact acceptance evidence](glorys-history-acceptance.json)
 and [latest-date screenshot](glorys-history-supported.jpg).
+
+## LiveOcean catalog integration — 2026-11-05
+
+The Explorer accepts the delivered LiveOcean salinity, oxygen and nitrate alongside
+the existing Oceanography products. The reader validates native R6 date/cell coverage,
+Parquet checksums, shared lineage, study binding, units and explicit model/forecast
+ineligibility. The producer supplies no value-summary fields for LiveOcean. The reader
+calculates display summaries during its validated scan and preserves source nulls.
+
+The timeline uses the source noon label for the 71-hour Godin low-pass filter. Surface
+depth follows the ROMS terrain grid. Salinity is reference salinity in g/kg, and oxygen
+and nitrate retain their distinct molar substance bases. These layers are local research
+estimates. The nitrate description retains the provider's Salish Sea high-bias caution.

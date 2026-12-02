@@ -1,0 +1,238 @@
+{
+  "owner": "Explorer seasonal model explanations and polish",
+  "date": "2026-11-18",
+  "source_data": "Frozen comparison-20261117 referenced; derived 3.43 MB comparison-20261118-periods retained in OrcaCast outputs. Raw archive read in place.",
+  "artifacts": [
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/data/seasonalGuide.ts",
+      "bytes": 2686,
+      "sha256": "76ef76fa6baa13739affac6a3f8c2c4837eaa05ea9aba9509f72467715bba427",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.tsx",
+      "bytes": 21776,
+      "sha256": "37478f7a39aa020e6aca0493c8fa1db6a7ceb8a3b5790a3dac743d7d708155ac",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.css",
+      "bytes": 21710,
+      "sha256": "c638a3233b06f27da46bf049e3103e29ae89f9fcbacb9680635fcb2bfae09e54",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-model-guide.jpg",
+      "bytes": 98281,
+      "sha256": "267cac732520a4b0624b00b6dd58a76f79757bccf10b4bce1224d9afef92520a",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-polish-preview.jpg",
+      "bytes": 147976,
+      "sha256": "fe0037dec66d57654244e861256965a4d04ca8e95eceecc75ddcd9172af808b9",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-selector-help.jpg",
+      "bytes": 39898,
+      "sha256": "66c4475a28d38a0f33e688df0705275c9481f6d443f4b63d4fd6ab378484298f",
+      "cleanup": "retain",
+      "purpose": "Forecast Year and selector help verification"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-settings-preview.jpg",
+      "purpose": "settings-only workspace QA",
+      "cleanup": "retain",
+      "bytes": 142785,
+      "sha256": "cb0241bc88f7d3452146484e2f175c8c006d574e5e68bdf5b61a3d9fc8ead01b"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/SeasonalChart.tsx",
+      "purpose": "timeline refinement and QA",
+      "cleanup": "retain",
+      "bytes": 12140,
+      "sha256": "7230fe67eb06e3f881dab0381efef58bcd1f6498984fdccc4befd56e286da76c"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-timeline-preview.jpg",
+      "purpose": "timeline refinement and QA",
+      "cleanup": "retain",
+      "bytes": 132214,
+      "sha256": "a9abec9e43f306e569fc32410db9297e880413ab082dba36e652e193bf12dbf6"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-curve-tooltip.jpg",
+      "purpose": "tooltip and forecast-only scale QA",
+      "cleanup": "retain",
+      "bytes": 142637,
+      "sha256": "d4353652c394a81c707445efc5786efa3608c9731701995d57f412333723d591"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-study-compact.jpg",
+      "purpose": "study-wide compact view QA",
+      "cleanup": "retain",
+      "bytes": 36223,
+      "sha256": "73a3b1e711676e1f47be774e57277bb0307367fd08b4d009cff2135a37720a5b"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-compact-expand.jpg",
+      "purpose": "compact and expanded plot QA",
+      "cleanup": "retain",
+      "bytes": 112712,
+      "sha256": "e399431a1bab43c2601e02d07caf3b6e4ee3b9a54f11228bc09d6f4466468265"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-expanded-plot.jpg",
+      "purpose": "compact and expanded plot QA",
+      "cleanup": "retain",
+      "bytes": 61284,
+      "sha256": "a85f56350863660938d3524c7b71a124db8de59cec3f789cc504f598b50da092"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-view-tabs.jpg",
+      "purpose": "plot/table tabs QA",
+      "cleanup": "retain",
+      "bytes": 38668,
+      "sha256": "e984d0633b67f821370833f870e287ecb9974863850be6e8eb8ea435b12adf43"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-table-ranges.jpg",
+      "purpose": "table intervals and selected-week QA",
+      "cleanup": "retain",
+      "bytes": 60917,
+      "sha256": "7e597feb22f9d20e58a98442de38db7231dc927be9486938f6d578a7113f06e7"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-monthly-preview.jpg",
+      "purpose": "calendar summaries implementation or QA",
+      "cleanup": "retain",
+      "bytes": 122790,
+      "sha256": "34b1075251a93305f5e204b2cdd0f31ba5572c7dbd89a549c99eb73bac0b5f1c"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-periods.json",
+      "purpose": "calendar summaries implementation or QA",
+      "cleanup": "retain",
+      "bytes": 177,
+      "sha256": "996644ef9ac9ac134d541182348552fedfe1acdec89924509f39653d6844f14e"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/seasonal_activity.py",
+      "purpose": "calendar summaries implementation or QA",
+      "cleanup": "retain",
+      "bytes": 25923,
+      "sha256": "61b00431e6f6b77917ed752428eedc3faed5448b818a04d52071e1d3b1c5ab64"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/check_seasonal_periods.py",
+      "purpose": "calendar summaries implementation or QA",
+      "cleanup": "retain",
+      "bytes": 3048,
+      "sha256": "fcfc793a71f7e3e5d284252f4b1a5c6e9925886cfd0152940d7b3c4c7cce68e2"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-period-uncertainty.jpg",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 139667,
+      "sha256": "5bab69b8333d81873f8d3304a797d131c30726b9426d490164ba4f6474aa39b7"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-period-intervals.json",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 185,
+      "sha256": "77b851d4936bd005305392a3766c30307f3a299c07f8114785acc846794adae8"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/test_seasonal_activity.py",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 11134,
+      "sha256": "83ed98a59526439e27eaccb969c5f1b8695077e3dd6edc81177bb89c397c61bb"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/SeasonalChart.test.tsx",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 4354,
+      "sha256": "cd462f3c00963559d55f2f84ca200adf058139dfc2a1c2df18dd892365bdf608"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/data/seasonal.ts",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 4217,
+      "sha256": "81f3c4f0a4929d8df964a7f416515bec0f4dbced2f3d2e63160d07d9d64b57d8"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/src/orcacast/models/seasonal_activity/period_uncertainty.py",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 12390,
+      "sha256": "13d29a36bc77b80bbbdf9497173e796588e537ae06c4d54a6a04bb719cfb4ad8"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/tests/test_seasonal_period_uncertainty.py",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 2763,
+      "sha256": "c6366ccb97b53fff17e543c8050584d735bd1d438b44e4691046c17fe59aaa84"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-periods/manifest.json",
+      "purpose": "period uncertainty implementation and evidence",
+      "cleanup": "retain",
+      "bytes": 5151,
+      "sha256": "b3f7f28d6e58cf0ffdeddfd1c32608e37e9dc3533ae040a2329ce8522a528611"
+    }
+  ],
+  "staging": [
+    {
+      "path": "/private/tmp/seasonal-polish-build.log",
+      "purpose": "bounded build log",
+      "expected_bytes": 20000,
+      "cleanup": "retained; no deletion performed"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+      "purpose": "reused owner build destination",
+      "expected_bytes": 10000000,
+      "cleanup": "retained"
+    },
+    {
+      "path": "/private/tmp/seasonal-selector-build.log",
+      "purpose": "bounded selector help build log",
+      "expected_bytes": 20000,
+      "cleanup": "retained"
+    },
+    {
+      "path": "/private/tmp/seasonal-period-python.log",
+      "purpose": "bounded full validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retained; no deletion"
+    },
+    {
+      "path": "/private/tmp/seasonal-period-vitest.log",
+      "purpose": "bounded full validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retained; no deletion"
+    }
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:5177/#models?view=forecasts",
+    "backend_port": 8017,
+    "status": "restarted with validated period-interval API; left running"
+  },
+  "period_interval_validation": {
+    "date": "2026-11-18",
+    "producer_tests": 404,
+    "frontend_tests": 557,
+    "python_tests": 201,
+    "real_period_rows_checked": 468,
+    "limitations": "Conditional independence/uniform-day allocation; empirical backtests under-cover; no calibration or promotion",
+    "retained_product_bytes": 3427424,
+    "browser": "Monthly table and keyboard tooltip, annual table and error bars, evaluation diagnostics at 1280x800; expanded/mobile not rechecked"
+  }
+}

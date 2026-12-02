@@ -16,6 +16,8 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
+from dataset_routes import DOMAINS, scoped_catalog, source_prefix
+
 
 def digest(path):
     h = hashlib.sha256()
@@ -75,10 +77,20 @@ class Sources:
                 self.inspections.popitem(last=False)
         return value
 
+    def viewshed_delivery(self):
+        """Resolve the canonical delivery directory, with support for older Data roots."""
+        canonical = self.data/'Viewshed'
+        return canonical if canonical.is_dir() else self.data/'viewshed'
+
     def live_pilot(self):
-        # A completed pilot delivered into Data/viewshed needs no app configuration.
-        candidate = self.data/'viewshed'
+        """Resolve an explicit pilot or discover one alongside the local deliveries."""
+        candidate = self.viewshed_delivery()
         return self.pilot or (candidate if (candidate/'runtime.json').exists() else None)
+
+    def regional_viewshed(self):
+        """Select the regional manifest by default and honor an explicit pilot override."""
+        delivered = self.viewshed_delivery()
+        return delivered if not self.pilot and (delivered/'regional-delivery.json').is_file() else None
 
     def root(self, domain):
         if domain == 'river-influence':
@@ -90,7 +102,7 @@ class Sources:
                 'oceanography': self.data/'Oceanography', 'human': self.data/'Human', 'meteorology': self.weather,
                 'orca': self.data/'MarineMammals/Orca/Sightings',
                 'hydrology': self.data/'Hydrology',
-                'viewshed': self.live_pilot() or self.public/'viewshed'}[domain]
+                'viewshed': self.regional_viewshed() or self.live_pilot() or self.public/'viewshed'}[domain]
 
     def dependencies(self, domain):
         root = self.root(domain)
@@ -104,11 +116,13 @@ class Sources:
         if domain == 'human' and (root/'static.parquet').exists():
             import pyarrow.parquet as pq
             metadata = self.inspect_metadata(root/'static.parquet', 'human', lambda path: pq.read_schema(path).metadata)
-            receipt = json.loads(metadata[b'human_delivery'])['receipt_path']
-            paths.append(Path(receipt))
+            receipt = Path(json.loads(metadata[b'human_delivery'])['receipt_path'])
             info=json.loads(metadata[b'human_study'])
+            evidence = [receipt]
             if info.get('static_audit'):
-                paths.append(Path(info['static_audit']['artifact']['path']))
+                evidence.append(Path(info['static_audit']['artifact']['path']))
+            # Presence and disappearance must invalidate either the preview or the strict reader.
+            paths.extend(path for path in evidence if path.exists() or path.is_symlink())
         if domain == 'governance':
             audit_data = read(root/'catalog.json').get('audit_data', {})
             paths += [Path(binding['path']) for variants in audit_data.values() for binding in variants.values()]
@@ -131,7 +145,7 @@ class Sources:
             config = read(self.study)
             paths += [(self.study.parent/m['relative_path']).resolve() for m in config['grid_registry']['memberships'] if m['resolution'] == 6 and m['role'] == 'water_reporting']
         if domain == 'viewshed':
-            delivered = self.data/'viewshed'
+            delivered = self.viewshed_delivery()
             if delivered.exists():
                 paths += [delivered, *sorted(p for p in delivered.rglob('*') if p.is_file())]
             if self.components:
@@ -156,14 +170,16 @@ class Sources:
 
 
 class Reader:
-    def __init__(self, sources):
+    def __init__(self, sources, *, allow_human_population_preview=False):
         self.sources = sources
+        self.allow_human_population_preview = allow_human_population_preview
         self.current = {}
         self.previous = {}
         self.temp = tempfile.TemporaryDirectory(prefix='marinecast-live-')
         self.directory = Path(self.temp.name)
         self.serial = 0
         self.weather_store = None
+        self.demand = None
 
     def close(self):
         self.temp.cleanup()
@@ -253,7 +269,8 @@ class Reader:
             component = {'products': {}, 'features': [], 'datasets': {}, 'resolutions': {}}
             folder = output/token
             folder.mkdir(parents=True)
-            getattr(module, 'append_'+domain)(Exporter(folder, token), component, root)
+            options = {'allow_population_preview': self.allow_human_population_preview} if domain == 'human' else {}
+            getattr(module, 'append_'+domain)(Exporter(folder, token), component, root, **options)
             (output/'catalog.json').write_text(json.dumps(component, allow_nan=False))
         elif domain == 'meteorology':
             from meteorology_data import prepare
@@ -274,8 +291,7 @@ class Reader:
                 components = root/'components'
             prepare(root, output, components)
         else:
-            # Data/viewshed currently declares no completed pair product. Retain the
-            # explicitly qualified pilot until a completed producer output is configured.
+            # Serve the prepared pilot when no source-backed Viewshed delivery is selected.
             return read(root/'catalog.json'), root
         return read(output/'catalog.json'), output
 
@@ -286,6 +302,14 @@ class Reader:
             return existing
         if version.startswith('unavailable:'):
             raise ValueError(version)
+        if domain == 'viewshed' and self.sources.regional_viewshed():
+            from regional_viewshed import RegionalViewshed
+            store = RegionalViewshed(self.sources.root(domain))
+            if version != self.sources.version(domain):
+                raise ValueError('Viewshed changed during validation')
+            result = {'version': version, 'catalog': store.catalog, 'assets': {}, 'store': store}
+            self.current[domain] = result
+            return result
         if domain == 'oceanography':
             from oceanography_store import Store
             store = Store(self.sources.root(domain))
@@ -359,6 +383,43 @@ class Reader:
         base['manifestSha256'] = hashlib.sha256(json.dumps(base, sort_keys=True).encode()).hexdigest()
         return base
 
+    def seascape_generation(self, *, for_analysis=False):
+        from seascape_store import Store
+        version = self.sources.version('seascape')
+        if version.startswith('unavailable:'):
+            raise ValueError(version)
+        if self.demand is None or self.demand['version'] != version or self.demand['for_analysis'] != for_analysis:
+            self.serial += 1
+            output = self.directory / f'seascape-selected-{self.serial}'
+            try:
+                store = Store(self.sources.root('seascape'), output, map_row_limit=not for_analysis)
+                if version != self.sources.version('seascape'):
+                    raise ValueError('Seascape changed during catalog validation')
+            except BaseException:
+                import shutil
+                shutil.rmtree(output, ignore_errors=True)
+                raise
+            old = self.demand
+            self.demand = {'version': version, 'store': store, 'catalog': store.catalog, 'output': output, 'for_analysis': for_analysis}
+            if old:
+                import shutil
+                shutil.rmtree(old['output'])
+        return self.demand
+
+    def selected_seascape(self, request):
+        generation = self.seascape_generation()
+        store = generation['store']
+        path = request['path']
+        if path == '/api/datasets/seascape/catalog':
+            result = {'json': scoped_catalog(store.catalog, 'seascape')}
+        elif path == '/api/datasets/seascape/product':
+            result = {'json': store.query(request)}
+        else:
+            result = store.asset(path)
+        if generation['version'] != self.sources.version('seascape'):
+            raise ValueError('Seascape changed during selected data read')
+        return result
+
     def request(self, request):
         operation = request.get('operation')
         if operation == 'versions':
@@ -367,6 +428,18 @@ class Reader:
             self.get('meteorology')
             return self.weather_store.query(request)
         path = request.get('path', '')
+        if path.startswith('/api/datasets/'):
+            parts = path.split('/')
+            if len(parts) < 5 or parts[3] not in DOMAINS or any(p in {'.', '..', ''} for p in parts[1:]):
+                raise ValueError('Unsupported dataset read')
+            domain = parts[3]
+            if domain == 'seascape':
+                return self.selected_seascape(request)
+            if parts[4:] == ['catalog']:
+                return {'json': scoped_catalog(self.get(domain)['catalog'], domain)}
+            if len(parts) > 5 and parts[4] == 'assets':
+                return self.asset(source_prefix(domain) + '/'.join(parts[5:]), (domain,))
+            raise ValueError('Unsupported dataset read')
         parts = path.split('/')
         if len(parts) < 4 or parts[:2] != ['', 'local-data'] or any(p in {'.', '..'} for p in parts):
             raise ValueError('Unsupported local read')
@@ -376,12 +449,20 @@ class Reader:
         if path == f'/local-data/{domain}/catalog.json':
             return {'json': self.base() if domain == 'seascape' else self.get(domain)['catalog']}
         domains = ('seascape', 'governance', 'human', 'oceanography') if domain == 'seascape' else (domain,)
+        return self.asset(path, domains)
+
+    def asset(self, path, domains):
         for item in domains:
             try:
                 current = self.get(item)
             except Exception:
                 # A broken updated domain must not fall back to its old values.
                 continue
+            if item == 'viewshed' and 'store' in current:
+                value = current['store'].request(path)
+                if current['version'] != self.sources.version(item):
+                    raise ValueError('Viewshed changed during request')
+                return value
             if item == 'oceanography' and path in current['store'].routes:
                 return current['store'].request(path)
             for generation in (current, self.previous.get(item, {})):

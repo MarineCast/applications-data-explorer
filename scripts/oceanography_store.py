@@ -11,7 +11,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.dataset as ds
 import pyarrow.parquet as pq
-from oceanography_input import PRODUCTS
+from oceanography_input import LIVEOCEAN_MODEL, LIVEOCEAN_TEMPORAL_SUPPORT, PRODUCTS
 from prepare_seascape import digest, packed
 
 
@@ -26,7 +26,7 @@ def body_hash(value):
 
 class Store:
     def __init__(self,root):
-        self.root=Path(root);self.identities={};self.routes={};self.entries={}
+        self.root=Path(root);self.identities={};self.routes={};self.entries={};self.liveocean_lineage=None
         receipt=self.root/'catalog.json';stamp=self.bind(receipt)
         info=json.loads(receipt.read_text())
         if info['schema_version']!=1 or info['domain']!='oceanography' or len(info['products'])!=len({p['id'] for p in info['products']}) or not {'sst','chlorophyll'}<={p['id'] for p in info['products']}<=set(PRODUCTS):
@@ -55,6 +55,30 @@ class Store:
         self.routes[url]=route
         return {'url':url,'sha256':sha}
 
+    def validate_liveocean(self, entry, study):
+        """Verify the native surface/time contract and its required shared lineage."""
+        q = entry.get('qualification', {})
+        digest = q.get('lineage_sha256')
+        if (q.get('lineage_path') != 'liveocean-lineage.json' or not isinstance(digest, str)
+                or q.get('study') != study or q.get('source_model') != LIVEOCEAN_MODEL
+                or q.get('temporal_support') != LIVEOCEAN_TEMPORAL_SUPPORT
+                or q.get('forecast_eligible') is not False or q.get('model_eligible') is not False):
+            raise ValueError('LiveOcean source qualification mismatch')
+        if self.liveocean_lineage is None:
+            path = self.root/'liveocean-lineage.json'
+            self.bind(path, digest)
+            self.liveocean_lineage = digest, json.loads(path.read_text())
+        bound_digest, lineage = self.liveocean_lineage
+        plan = lineage['plan']
+        field = entry['id'].removeprefix('liveocean-')
+        if (digest != bound_digest or plan['study'] != study
+                or not plan['start'] <= entry['date_start'] <= entry['date_end'] <= plan['end']
+                or entry['description'] != lineage['method']
+                or [field, entry['metric'], entry['units']] not in lineage['fields'].values()
+                or lineage.get('forecast_eligible') is not False or lineage.get('model_eligible') is not False):
+            raise ValueError('LiveOcean lineage qualification mismatch')
+        return lineage
+
     def validate(self,e,study,info,stamp):
         if e["id"]=="tide-events":
             from oceanography_tides import validate_tides
@@ -62,6 +86,7 @@ class Store:
         spec=PRODUCTS[e['id']];res=spec['resolution'];metrics=[m[0] for m in spec['metrics']];path=self.root/e['path']
         if path.parent!=self.root or e['metric']!=metrics[0] or e.get('metrics',[e['metric']])!=metrics or e['h3_resolution']!=res or e['units']!=spec['units']:
             raise ValueError('Oceanography product binding mismatch')
+        liveocean = self.validate_liveocean(e, study) if e['id'].startswith('liveocean-') else None
         if e['id'].startswith('glorys12-'):
             q=e.get('qualification',{})
             if q.get('tidal_constituents_included') is not False or q.get('forecast_eligible') is not False or q.get('issue_date') is not None or not math.isclose(q.get('source_surface_depth_m',-1),0.49402499198913574,abs_tol=1e-8) or not all(isinstance(q.get(k),str) and q[k] for k in ('spatial_method','date_basis','speed_definition','salinity_definition')):
@@ -70,8 +95,11 @@ class Store:
         expected=pa.schema([('date',pa.date32()),('h3_index',pa.string())]+[(m,pa.float64()) for m in metrics]);pf=pq.ParquetFile(path)
         if pf.schema_arrow.remove_metadata()!=expected or e['columns']!=expected.names or pf.metadata.num_rows!=e['row_count']:
             raise ValueError('Oceanography schema mismatch')
-        stats=e.get('statistics',{metrics[0]:{k:e.get(k) for k in ['nonnull','null','minimum','maximum']}})
-        if set(stats)!=set(metrics):raise ValueError('Oceanography metric summary mismatch')
+        # LiveOcean receipts bind the Parquet and lineage without publishing value summaries.
+        stats = e.get('statistics') if liveocean else e.get('statistics', {metrics[0]: {k: e.get(k) for k in ('nonnull','null','minimum','maximum')}})
+        if stats is not None and set(stats)!=set(metrics):raise ValueError('Oceanography metric summary mismatch')
+        nonnegative = {'salinity_psu', 'reference_salinity_g_kg', 'current_speed_m_s',
+                       'current_daily_mean_vector_speed_m_s', 'dissolved_oxygen_mmol_m3', 'nitrate_mmol_m3'}
         m=study['memberships'][str(res)];registry=Path(m['path']);self.bind(registry,m['sha256'])
         ids=sorted(registry.read_text().splitlines());index={c:i for i,c in enumerate(ids)}
         if len(ids)!=m['count'] or len(index)!=len(ids) or any(not h3.is_valid_cell(c) or h3.get_resolution(c)!=res for c in ids):
@@ -101,16 +129,17 @@ class Store:
                             raise ValueError('Oceanography current components have inconsistent null support')
                         for j,(metric,value) in enumerate(zip(metrics,vs,strict=True)):
                             if value is not None:
-                                if not math.isfinite(value) or (metric=='chlorophyll_mg_m3' and value<=0) or (metric in ('salinity_psu','reference_salinity_g_kg','current_speed_m_s','current_daily_mean_vector_speed_m_s') and value<0):raise ValueError('Invalid Oceanography value')
+                                if not math.isfinite(value) or (metric=='chlorophyll_mg_m3' and value<=0) or (metric in nonnegative and value<0):raise ValueError('Invalid Oceanography value')
                                 counts[j]+=1;lows[j]=min(lows[j],value);highs[j]=max(highs[j],value)
                             values[offset,column,j]=np.nan if value is None else value
                 if not seen.all():raise ValueError('Oceanography support mismatch')
-                for j,metric in enumerate(metrics):
+                for j,metric in enumerate(metrics if stats is not None else []):
                     st=stats[metric]
                     if counts[j]!=st['nonnull'] or days*n-counts[j]!=st['null'] or (lows[j] if counts[j] else None)!=st['minimum'] or (highs[j] if counts[j] else None)!=st['maximum']:raise ValueError('Oceanography summary/support mismatch')
                 for offset in range(days):
                     day=dates[offset].isoformat();columns={}
                     if periods is not None and (np.isnan(values[offset,:,0]).any() or not np.all(values[offset,:,0]==values[offset,0,0])):raise ValueError('ENSO must be uniform regional context')
+                    if liveocean and np.isnan(values[offset,:,0]).all():raise ValueError('LiveOcean day has no qualified values')
                     for j,metric in enumerate(metrics):
                         payload=packed([None if math.isnan(v) else float(v) for v in values[offset,:,j]])
                         columns[metric]=self.asset(payload,stamp,('values',e['id'],day,metric))
@@ -135,7 +164,16 @@ class Store:
                 definition+=' '+q.get('regime_evidence','')+'.'
             if periods is not None:definition+=' '+q['publication_lag']+' Period end is not issue date. Historical issue dates are unknown; retrospective context only, not eligible for forecasting or as-of joins.'
             feature_id=metric if e['id'] in ('sst','chlorophyll') else e['id'].split('-')[0]+'__'+metric
-            self.catalog['features'].append({'id':feature_id,'column':metric,'productId':pid,'dataset':'oceanography','kind':'numeric','categories':None,'resolution':res,'name':label,'family':'Ocean Conditions','unit':display,'range':[lows[j],highs[j]] if counts[j] else [0,1],'available':counts[j],'rows':days*n,'role':'source_field','qualifiers':[],'sourceRelease':', '.join(e.get('source_datasets',[e['source_dataset']])),'sourcePath':e['path'],'sourceSha256':e['sha256'],'definition':definition,'modelingEligibility':'not_assigned; preserve source semantics','aliasOf':None,'arrowType':'double',**({'seasonalContext':{'periods':periods,'publicationLag':q['publication_lag']},'modelingEligibility':'forecast_ineligible; issue dates unknown'} if periods is not None else {}),**({'signed':True} if signed else {})})
+            source_release = LIVEOCEAN_MODEL if liveocean else ', '.join(e.get('source_datasets') or [e['source_dataset']])
+            eligibility = 'not_assigned; preserve source semantics'
+            if liveocean:
+                definition = f"{e['description']} {liveocean['depth']} Null means unavailable. Research-only model output."
+                if metric == 'reference_salinity_g_kg':
+                    definition += ' ' + liveocean['salinity_convention']
+                if metric == 'nitrate_mmol_m3':
+                    definition += ' The provider reports generally high nitrate bias in the Salish Sea.'
+                eligibility = 'research_only; model_ineligible; forecast_ineligible'
+            self.catalog['features'].append({'id':feature_id,'column':metric,'productId':pid,'dataset':'oceanography','kind':'numeric','categories':None,'resolution':res,'name':label,'family':'Ocean Conditions','unit':display,'range':[lows[j],highs[j]] if counts[j] else [0,1],'available':counts[j],'rows':days*n,'role':'source_field','qualifiers':[],'sourceRelease':source_release,'sourcePath':e['path'],'sourceSha256':e['sha256'],'definition':definition,'modelingEligibility':eligibility,'aliasOf':None,'arrowType':'double',**({'sourceTemporalSupport':q['temporal_support']} if liveocean else {}),**({'seasonalContext':{'periods':periods,'publicationLag':q['publication_lag']},'modelingEligibility':'forecast_ineligible; issue dates unknown'} if periods is not None else {}),**({'signed':True} if signed else {})})
         self.check()
 
     def request(self,url):

@@ -100,6 +100,20 @@ class OceanographyStoreTests(OceanographyTests):
     def test_unknown_product_rejected(self):
         p=self.root/'catalog.json';c=json.loads(p.read_text());c['products'][-1]['id']='unqualified';p.write_text(json.dumps(c))
         with self.assertRaisesRegex(ValueError,'Unsupported'):Store(self.root)
+
+    def test_liveocean_temporal_support_and_lineage_binding(self):
+        store = Store(self.root)
+        field = next(f for f in store.catalog['features'] if f['id'] == 'liveocean__nitrate_mmol_m3')
+        self.assertEqual(field['unit'], 'mmol nitrogen/m³')
+        self.assertIn('daily noon', field['sourceTemporalSupport'])
+        self.assertIn('model_ineligible', field['modelingEligibility'])
+        self.assertIn('high nitrate bias', field['definition'])
+        with (self.root/'liveocean-lineage.json').open('a') as handle:
+            handle.write(' ')
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            store.check()
+        with self.assertRaisesRegex(ValueError, 'binding changed'):
+            Store(self.root)
     def test_negative_speed_rejected(self):
         import pyarrow as pa
         p=self.root/'hycom-currents-r5-daily.parquet';t=pq.read_table(p);v=t['current_speed_m_s'].to_pylist();v[next(i for i,x in enumerate(v) if x is not None)]=-1;t=t.set_column(4,'current_speed_m_s',pa.array(v,type=pa.float64()));pq.write_table(t,p)

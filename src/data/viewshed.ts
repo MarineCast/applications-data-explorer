@@ -1,5 +1,7 @@
 import { getResolution, isValidCell } from "h3-js";
 import type { Polygon, MultiPolygon } from "geojson";
+import { regionalViewshedContract, validateRegionalCatalog } from "./regionalViewshed";
+import type { RegionalCatalog } from "./regionalViewshed";
 
 export type ViewMetric = "lower" | "upper" | "average_viewability" | "input_unknown_fraction" | "weight_terrain" | "weight_above_ground" | "weight_distance" | "above_ground_lower";
 export interface ViewWeights {
@@ -145,10 +147,14 @@ export function validateWeights(scores: ViewScore[]) {
       throw new Error("Invalid above-ground weights or missingness.");
   }
 }
-export async function loadViewshed(): Promise<ViewshedData> {
+export function loadViewshed(): Promise<ViewshedData>;
+export function loadViewshed(regional: true): Promise<ViewshedData | RegionalCatalog>;
+export async function loadViewshed(regional?: true): Promise<ViewshedData | RegionalCatalog> {
   const response = await fetch("/local-data/viewshed/catalog.json", { cache: "no-store" });
   if (!response.ok) throw new Error("The local viewshed cache is missing. Run scripts/prepare_viewshed.py with the completed pilot folder.");
-  const catalog = await response.json() as ViewshedCatalog;
+  const payload = await response.json();
+  if (regional && payload.contract === regionalViewshedContract) return validateRegionalCatalog(payload);
+  const catalog = payload as ViewshedCatalog;
   if (![1, 2].includes(catalog.version) || !/^[a-f0-9]{64}$/.test(catalog.snapshot) ||
     catalog.contract !== "bounded_regional_classified_viewability_pilot_v1" ||
     catalog.qualification !== "research_pilot_not_empirically_calibrated" ||

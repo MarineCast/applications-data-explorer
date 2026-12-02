@@ -41,5 +41,6 @@ export function populationLegendContext(field?: SeascapeFeature, standardized = 
   const support = populationSupport(field);
   if (!support) return "";
   if (support.coverageIndicator) return " · strict whole-area completeness · partial is not zero population · US 2020 / Canada 2021";
-  return ` · ${support.collected ? "missing contributions assumed zero" : "incomplete support is gray"}${standardized ? "" : " · common population scale"}`;
+  const audit = field?.populationEvidence?.auditReceipt === false ? " · cell audit unavailable" : "";
+  return ` · ${support.collected ? "missing contributions assumed zero" : "incomplete support is gray"}${standardized ? "" : " · common population scale"}${audit}`;
 }

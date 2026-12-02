@@ -77,7 +77,7 @@ def create_app(service=None):
             except ValueError:length=999999
             if length>65536 or length<1:return JSONResponse({'detail':'Request body must be 1–65536 bytes.'},status_code=413)
         response=await call_next(request)
-        response.headers['Cache-Control']='no-store'
+        response.headers.setdefault('Cache-Control','no-store')
         response.headers['X-Content-Type-Options']='nosniff'
         return response
 

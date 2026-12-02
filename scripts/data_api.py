@@ -13,6 +13,9 @@ from fastapi import Request
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from starlette.middleware.gzip import GZipMiddleware
 
+from dataset_routes import dataset_router
+from imputation import imputation_router
+from seasonal_activity import seasonal_router
 from local_data import Reader, Sources
 from relationships import Relationships
 from relationships_api import create_app as relationships_app
@@ -42,13 +45,14 @@ class Worker:
 
     def response(self, parameters, method):
         if self.reader is None:
-            self.reader = Reader(self.sources)
+            self.reader = Reader(self.sources, allow_human_population_preview=True)
         path = parameters.get('path', '')
-        catalog = path == f'/local-data/{self.domain}/catalog.json'
+        scoped = path == f'/api/datasets/{self.domain}/catalog'
+        catalog = scoped or path == f'/local-data/{self.domain}/catalog.json'
         if catalog:
-            domains = ('seascape', 'governance', 'human', 'oceanography') if self.domain == 'seascape' else (self.domain,)
+            domains = ('seascape', 'governance', 'human', 'oceanography') if self.domain == 'seascape' and not scoped else (self.domain,)
             versions = tuple(self.sources.version(domain) for domain in domains)
-            if self.catalog and self.catalog[0] == versions:
+            if self.catalog and self.catalog[0] == (path, versions):
                 body = self.catalog[1]
                 return Response(body if method != 'HEAD' else b'', media_type='application/json',
                                 headers=HEADERS | {'Content-Length': str(len(body))})
@@ -66,7 +70,7 @@ class Worker:
             # Retry partial catalogs even if a transient read failure left the
             # source stat tokens unchanged.
             if not value.get('unavailableProducts'):
-                self.catalog = versions, body
+                self.catalog = (path, versions), body
         return Response(body if method != 'HEAD' else b'', media_type='application/json',
                         headers=HEADERS | {'Content-Length': str(len(body))})
 
@@ -113,10 +117,11 @@ class Layers:
         self.subscribers = 0
         self.task = None
 
-    def worker(self, domain):
-        if domain not in self.workers:
-            self.workers[domain] = Worker(self.sources, domain)
-        return self.workers[domain]
+    def worker(self, domain, *, scoped=False):
+        key = ('dataset:' if scoped else '') + domain
+        if key not in self.workers:
+            self.workers[key] = Worker(self.sources, domain)
+        return self.workers[key]
 
     async def poll(self):
         while True:
@@ -186,6 +191,8 @@ def create_app(sources=None, service=None):
                 await layers.close()
 
     app.router.lifespan_context = lifespan
+    app.include_router(imputation_router(sources.data, Path(os.environ.get('MARINECAST_IMPUTATION_ROOT', ROOT.parent.parent / 'Modeling/OrcaCast/outputs/pod-type-imputation'))))
+    app.include_router(seasonal_router(Path(os.environ.get('MARINECAST_SEASONAL_ROOT', ROOT.parent.parent / 'Modeling/OrcaCast/outputs/seasonal-activity'))))
     app.title = 'MarineCast local Data Explorer'
     app.state.layers = layers
     # Starlette excludes text/event-stream, so notifications stay immediate.
@@ -215,6 +222,8 @@ def create_app(sources=None, service=None):
             return JSONResponse({'error': 'Unsupported weather query.'}, 400)
         return LayerResponse(layers.worker('meteorology'), parameters)
 
+    app.include_router(dataset_router(lambda domain, parameters:
+        LayerResponse(layers.worker(domain, scoped=True), parameters)))
     return app
 
 

@@ -32,13 +32,32 @@ describe('photo motion lifecycle', () => {
     view.unmount();
     expect(renderer.dispose).toHaveBeenCalledTimes(1);
   });
-  it('starts still for reduced motion and responds to preference changes', async () => {
+  it('defers motion until requested and follows a changed motion preference', async () => {
     preference.matches = true;
-    await loadedPhoto();
-    expect(start.mock.calls[0][2]).toBe(true);
-    expect(screen.getByRole('button', { name: 'Play background animation' })).toBeInTheDocument();
+    const view = render(<CoastalPhotoBackground />);
+    fireEvent.load(view.container.querySelector('img')!);
+    expect(start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Play background animation' }));
+    await waitFor(() => expect(start).toHaveBeenCalledTimes(1));
+    expect(start.mock.calls[0][2]).toBe(false);
+    act(() => { preference.dispatchEvent(new Event('change')); });
+    expect(renderer.setPaused).toHaveBeenLastCalledWith(true);
     act(() => { preference.matches = false; preference.dispatchEvent(new Event('change')); });
     expect(renderer.setPaused).toHaveBeenLastCalledWith(false);
+  });
+  it('loads only the initial theme and keeps the outgoing photo through the sweep', async () => {
+    const view = render(<CoastalPhotoBackground theme="dark" />);
+    expect(view.container.querySelectorAll('img')).toHaveLength(1);
+    expect(view.container.querySelector('img')!.src).toContain('night-soft');
+    fireEvent.load(view.container.querySelector('img')!);
+    view.rerender(<CoastalPhotoBackground theme="light" sweep />);
+    expect(view.container.querySelectorAll('img')).toHaveLength(2);
+    expect(view.container.querySelector('.is-sweeping')).toBeNull();
+    fireEvent.load(view.container.querySelector('img')!);
+    expect(view.container.querySelector('.is-sweeping')).toBeInTheDocument();
+    view.rerender(<CoastalPhotoBackground theme="light" />);
+    expect(view.container.querySelectorAll('img')).toHaveLength(1);
+    expect(view.container.querySelector('img')!.src).toContain('preview');
   });
   it('retains the original image when the renderer is unavailable', async () => {
     start.mockImplementationOnce(() => { throw new Error('WebGL unavailable'); });

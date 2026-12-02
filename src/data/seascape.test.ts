@@ -5,6 +5,7 @@ import {
   checkedAsset,
   decodeColumn,
   loadSeascapeCatalog,
+  loadDatasetCatalog,
   loadSeascapeLayer,
   loadSeascapeValues,
   sourceValue,
@@ -105,7 +106,7 @@ describe("native seascape product adapter", () => {
       products: { [f.field.productId]: f.catalog.resolutions["6"] },
       datasets: { seascape: { name: "Seascape", release: "current", status: "current area Parquets", limitations: "Partial coverage" } },
     });
-    const serve = () => f.bodies.set("/local-data/seascape/catalog.json", JSON.stringify(f.catalog));
+    const serve = () => f.bodies.set("/api/datasets/seascape/catalog", JSON.stringify(f.catalog));
     return { ...f, serve };
   }
   it("accepts the current flat v2 exporter contract and reads checked native values", async () => {
@@ -278,7 +279,7 @@ describe("Governance membership integration", () => {
       asset:f.asset("memberships",payload) };
     product.memberships = {[payload.column]:binding};
     Object.assign(f.catalog,{version:2,products:{"governance-r6":product},features:[identity,numeric], datasets:{governance:{name:"Governance",status:"research",release:"current",limitations:"Partial"}}});
-    f.bodies.set("/local-data/seascape/catalog.json",JSON.stringify(f.catalog));
+    f.bodies.set("/api/datasets/seascape/catalog",JSON.stringify(f.catalog));
     return {...f,payload,identity,numeric,product,binding};
   }
   it("loads exact checked native memberships and switches back to numeric values without category leakage", async () => {
@@ -413,4 +414,78 @@ it('loads tide timestamps losslessly and maps support categorically, never as nu
  const layer=await loadSeascapeLayer(f.catalog,f.field);expect([...layer.values.values()]).toEqual([0,null]);expect([...layer.rawValues!.values()]).toEqual(['Station predictions available',null]);expect(layer.tideEvents![ids[0]].high_tide_local_times).toEqual(['2024-06-30T20:00:00-07:00']);
  await expect(loadSeascapeLayer(f.catalog,f.field,'2024-07-04')).rejects.toThrow('Unavailable');
  product.columns.high_tide_local_times=f.asset('bad-local',{values:[['2024-07-01T20:00:00-07:00'],null]});await expect(loadSeascapeLayer(f.catalog,f.field)).rejects.toThrow('pairing');
+});
+
+it("validates a standalone Human catalog without needing Seascape support or claiming publication", async () => {
+  const f = sourceFixture([latLngToCell(48.45, -123.5, 7)], [0]);
+  const field = { ...f.field, dataset: "human", resolution: 7, productId: "human-static" };
+  const component = { ...f.catalog, version: 2, receiptStatus: "validated local dataset", resolutions: {},
+    datasetApi: { version: 1, domain: "human" }, features: [field],
+    datasets: { human: {name:"Human",release:"fixture",status:"qualified preview",limitations:"Audit support unavailable"} },
+    products: { "human-static": f.catalog.resolutions["6"] } };
+  const serve = () => f.bodies.set("/api/datasets/human/catalog", JSON.stringify(component));
+  serve();
+  const catalog = await loadDatasetCatalog("human");
+  expect(catalog.resolutions).toEqual({});
+  expect(catalog.datasets?.human.status).toBe("qualified preview");
+  component.datasetApi.domain = "governance"; serve();
+  await expect(loadDatasetCatalog("human")).rejects.toThrow("Unsupported seascape catalog");
+  component.datasetApi.domain = "human"; component.features[0].resolution = 6; serve();
+  await expect(loadDatasetCatalog("human")).rejects.toThrow("Invalid native product");
+});
+
+function deferredFixture() {
+  const f = sourceFixture([latLngToCell(48.45, -123.5, 6), latLngToCell(49, -123.5, 6)], [0, null]);
+  const product = f.catalog.resolutions["6"];
+  const snapshot = "a".repeat(64);
+  Object.assign(f.field, { productId: "depth", column: "BATHYMETRY", dataset: "seascape" });
+  const deferred = { version: 1 as const, snapshot, product: "depth", slice: null, columns: ["BATHYMETRY", "STATUS"] };
+  Object.assign(f.catalog, { version: 2, manifestSha256: snapshot, datasetApi: { version: 1, domain: "seascape" },
+    products: { depth: { ...product, cells: undefined, columns: {}, deferred } },
+    datasets: { seascape: { name: "Seascape", status: "current area Parquets", release: "current", limitations: "partial" } } });
+  const requests: URL[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (path: string) => {
+    const url = new URL(path, "http://localhost");
+    requests.push(url);
+    if (url.pathname === "/api/datasets/seascape/catalog") return new Response(JSON.stringify(f.catalog), { headers: { "Content-Type": "application/json" } });
+    if (url.pathname === "/api/datasets/seascape/product") return new Response(JSON.stringify({ ...product,
+      columns: url.searchParams.get("details") === "true" ? product.columns : { BATHYMETRY: product.columns.BATHYMETRY },
+      selection: { snapshot, product: "depth", column: "BATHYMETRY", slice: null } }));
+    return new Response(f.bodies.get(path) ?? "missing", { status: f.bodies.has(path) ? 200 : 404 });
+  }));
+  return { ...f, product, requests };
+}
+it("fetches only selected cells and values until details are needed, keeping exact zero/null values", async () => {
+  const f = deferredFixture();
+  const catalog = await loadDatasetCatalog("seascape");
+  const field = catalog.features[0];
+  const layer = await loadSeascapeLayer(catalog, field, undefined, { details: false });
+  expect(layer.qualifiersPending).toBe(true);
+  expect([...layer.rawValues!.values()]).toEqual([0, null]);
+  expect(f.requests.some(url => url.pathname === f.product.columns.STATUS.url)).toBe(false);
+  expect(f.requests.filter(url => url.pathname.includes("/product"))).toHaveLength(1);
+  const complete = await loadSeascapeLayer(catalog, field, undefined, { details: true });
+  expect(complete.qualifiersPending).toBe(false);
+  expect(complete.qualifiers.STATUS).toEqual(["unknown coverage", null]);
+  expect(f.requests.filter(url => url.pathname === f.product.cells.url).length).toBeLessThanOrEqual(1);
+  expect(f.requests.filter(url => url.pathname === f.product.columns.BATHYMETRY.url).length).toBeLessThanOrEqual(1);
+  expect(f.requests.filter(url => url.pathname === f.product.columns.STATUS.url).length).toBeLessThanOrEqual(1);
+});
+it("rejects selected-product responses from a different catalog or slice", async () => {
+  const f = deferredFixture();
+  f.catalog.products!.depth = { ...f.catalog.products!.depth, deferred: { version: 1, snapshot: "b".repeat(64), product: "depth", slice: null, columns: ["BATHYMETRY", "STATUS"] } } as import("./seascape").NativeProduct;
+  await expect(loadDatasetCatalog("seascape")).rejects.toThrow("Invalid native product");
+  await expect(loadSeascapeLayer(f.catalog, f.field, undefined, { details: false })).rejects.toThrow("does not match");
+});
+it("does not allow an export to omit pending qualifiers or replace raw nulls with display values", async () => {
+  const f = deferredFixture();
+  const { nativeLayerExport, originalValue } = await import("./layerExport");
+  const layer = await loadSeascapeLayer(f.catalog, f.field, undefined, { details: false });
+  const context = { current: layer, resolution: 6, currentAppearance: { standardize: false, smoothing: { enabled: false } } } as Parameters<typeof nativeLayerExport>[0];
+  expect(() => nativeLayerExport(context)).toThrow("qualifiers are still loading");
+  const cell = layer.cells[1].id;
+  layer.values = new Map([...layer.values, [cell, 10]]);
+  expect(originalValue(layer, cell)).toBeNull();
+  const complete = await loadSeascapeLayer(f.catalog, f.field, undefined, { details: true });
+  expect(nativeLayerExport({ ...context, current: complete })).toMatchObject({ qualifiers: { STATUS: ["unknown coverage", null] }, cells: [{ value: 0 }, { value: null }] });
 });

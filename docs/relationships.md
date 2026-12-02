@@ -31,11 +31,14 @@ the frontend exits. No deployment or persistent system service is created.
 and Relationships retain their existing independent validation/analysis readers;
 they share the HTTP service. See [layer service QA](qa/fastapi-layers.md).
 
-First source validation can take about 45–60 seconds on this machine. The UI
-reports validation and remains interactive. A process caches current source
-validation and rechecks source generations. It never accepts changed files as an
-old generation. Reader-owned temporary encodings retain only current/previous
-generations and are cleaned at normal shutdown. There is no result database.
+The Seascape picker validates the catalog and native support on first use and
+generates zero browser value assets. In the 2026-11-25 follow-up, the first R6
+catalog request fell from 4.07 s to 2.18 s and returned the same 64 fields.
+[Seascape validation timings and integrity checks](qa/selected-loading.md#initial-seascape-validation)
+A comparison opens the selected native table or survey slice and reads the cell
+keys, metric and applicable quality qualifiers. The process rechecks source
+generations before returning results. Other domains use their existing readers.
+[Load measurements and scope](qa/selected-loading.md#explorer-load-review--2026-11-25)
 
 ## Supported observations
 

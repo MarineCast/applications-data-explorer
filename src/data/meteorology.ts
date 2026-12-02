@@ -24,8 +24,8 @@ export const weatherDate = (date: string) => new Intl.DateTimeFormat("en", {
   timeZone: "UTC", month: "short", day: "numeric", year: "numeric",
 }).format(new Date(`${date}T00:00:00Z`));
 
-export async function loadMeteorologyCatalog(): Promise<MeteorologyCatalog | undefined> {
-  const response = await fetch("/local-data/meteorology/catalog.json", { cache: "no-store" });
+export async function loadMeteorologyCatalog(signal?: AbortSignal): Promise<MeteorologyCatalog | undefined> {
+  const response = await fetch("/local-data/meteorology/catalog.json", { cache: "no-store", signal });
   if (response.status >= 500) { const detail = await response.json() as {error?: string}; throw new Error(detail.error || "Current Meteorology files could not be read."); }
   if (!response.ok || !response.headers.get("content-type")?.includes("json")) return undefined;
   const catalog = await response.json() as MeteorologyCatalog;

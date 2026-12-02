@@ -19,6 +19,31 @@ POPULATION_LABELS = {'population_count_collected': 'Population Count',
 LIMITS = ('Static resident baseline: US 2020 / Canada 2021. Area-allocated estimates, not visits or observer effort. '
           'Partial coverage; null is not zero. The collected cell and 25/50/100 km estimates assume unavailable contributions are zero; it is not a fully observed census total. '
           'Overlapping neighborhoods must not be summed. Research only; model-ineligible.')
+PREVIEW_LIMIT = ('Population preview from the checksum-pinned October 25 delivery. '
+                 'The original receipt and static audit are unavailable. Per-cell source coverage and '
+                 'zero-imputation flags are unknown. Infrastructure and the calendar require the verified delivery.')
+# Producer preservation review in toolkit-human/docs/reproducibility-review.md.
+PREVIEW_SHA256 = 'a7ee7fff3c49490f4b9de89114d37eb1221c9464e0b433e33505e416ef6b8cee'
+PREVIEW_AUDIT_SHA256 = '59d035500cc84b1df8bb9b3dbb950440050d7de854db0030996588254b4a4770'
+PREVIEW_ROWS = 13461
+
+
+def pinned_population_preview(root):
+    """Read the known historical population projection when both evidence files are absent."""
+    path = root/'static.parquet'
+    if not path.is_file() or path.is_symlink() or digest(path) != PREVIEW_SHA256:
+        return None
+    embedded = pq.read_schema(path).metadata
+    delivery = json.loads(embedded[b'human_delivery'])
+    metadata = json.loads(embedded[b'human_study'])
+    receipt = Path(delivery['receipt_path'])
+    audit = metadata['static_audit']['artifact']
+    audit_path = Path(audit['path'])
+    if (delivery['schema'] != 'human.delivery.final_only.v7' or metadata['schema'] != 'human.study.static.v6'
+            or audit['sha256'] != PREVIEW_AUDIT_SHA256 or audit['rows'] != PREVIEW_ROWS
+            or any(p.exists() or p.is_symlink() for p in (receipt, audit_path))):
+        return None
+    return path, metadata, delivery['catalog']
 
 
 def source_products(root):
@@ -54,8 +79,10 @@ def source_products(root):
 def verify_static_audit(static_path, info, receipt):
     """Verify the producer's bound external evidence before attaching qualifiers."""
     binding=info['static_audit'];artifact=binding['artifact'];path=Path(artifact['path'])
+    root=static_path.parent.resolve()
+    misplaced=path.resolve().is_relative_to(root) and path.resolve().parent.parent!=root/'receipts'
     if (binding['schema']!='human.static.audit.v1' or path.name!='static-audit.parquet'
-            or path.resolve().parent!=receipt.resolve().parent or path.resolve().is_relative_to(static_path.parent.resolve())
+            or path.resolve().parent!=receipt.resolve().parent or misplaced
             or not path.is_file() or digest(path)!=artifact['sha256']):
         raise ValueError('Human static audit binding mismatch')
     schema=pq.read_schema(path)
@@ -149,11 +176,19 @@ def native_source_release(native, group):
     return 'NGA World Port Index; provider edition unknown; snapshot retrieved ' + retrieved
 
 
-def append_human(exporter, catalog, root):
-    verified = bindings(root)
-    static_path,metadata,source_catalog,native,_=source_products(root)
+def append_human(exporter, catalog, root, *, allow_population_preview=False):
+    preview = pinned_population_preview(Path(root)) if allow_population_preview else None
+    if preview:
+        static_path, metadata, source_catalog = preview
+        source_sha, manifest_sha, expected_rows = PREVIEW_SHA256, PREVIEW_SHA256, PREVIEW_ROWS
+        native = None
+    else:
+        verified = bindings(root)
+        static_path,metadata,source_catalog,native,_=source_products(root)
+        source_sha, manifest_sha = verified['static']['sha256'], verified['catalog']['sha256']
+        expected_rows = metadata['artifact']['rows']
     fields = metadata['population']['fields']
-    infrastructure = metadata.get('infrastructure_fields', {})
+    infrastructure = {} if preview else metadata.get('infrastructure_fields', {})
     current = metadata['schema'] in ('human.study.static.v5','human.study.static.v6')
     labels = {**POPULATION_LABELS, **{name.removesuffix('_collected'):label for name,label in POPULATION_LABELS.items()}}
     default_column = CURRENT_DEFAULT if current else COLLECTED
@@ -164,10 +199,10 @@ def append_human(exporter, catalog, root):
         return [name for name in [*[fields.get(metric, {}).get(key) for key in ('coverage_status','unverified_geographic_support')], *fields.get(metric, {}).get('audit_fields', {}).values()] if name in table.column_names]
     table = pq.read_table(static_path)
     # Restore only population evidence from the verified companion, keyed by H3.
-    if metadata.get('static_audit'):
+    if not preview and metadata.get('static_audit'):
         audit = pq.read_table(verified['static_audit']['path'])
         table = population_evidence_table(table, audit)
-    if table.num_rows != metadata['artifact']['rows']:
+    if table.num_rows != expected_rows:
         raise ValueError('Human row count mismatch')
     # Never revive retired duplicate population quantities from an older source/cache.
     metrics = [name for name in fields if '250km' not in name and (current or name not in RETIRED_POPULATION_METRICS) and name not in REMOVED_POPULATION_COVERAGE_FIELDS]
@@ -199,7 +234,7 @@ def append_human(exporter, catalog, root):
             'definition': info['limitation'], 'source_release': native_source_release(native or {'source_receipts':[metadata.get('ports', {})]}, 'ports') if info['family']=='Ports' else 'Retained static infrastructure snapshot; mixed source vintages',
             'modeling_eligibility': 'research_only; model_ineligible'}
     source = {'path': str(static_path),
-              'sha256': verified['static']['sha256'], 'release': 'US 2020 / Canada 2021'}
+              'sha256': source_sha, 'release': 'US 2020 / Canada 2021'}
     product, features = exporter.table(table, 7, 'h3_index', source, entries, 'human', 'human-population-r7', 'HUMAN__')
     selectable = set(infrastructure) | set(metrics) | {fields[name]['coverage_status'] for name in metrics if name not in HIDDEN_COVERAGE_METRICS and fields[name].get('coverage_status') in table.column_names}
     features = [f for f in features if f['column'] in selectable]
@@ -212,9 +247,9 @@ def append_human(exporter, catalog, root):
         feature['name'] = (labels[quantity] + (' Coverage' if is_coverage else '')) if quantity in labels else fields.get(name, {}).get('label') or name.replace('_', ' ').capitalize()
         info = fields.get(quantity, {})
         if metadata['schema'] in ('human.study.static.v2','human.study.static.v3','human.study.static.v4','human.study.static.v5','human.study.static.v6') and quantity in fields:
-            feature['populationEvidence']={'method':info['method'],'auditReceipt':True,
+            feature['populationEvidence']={'method':info['method'],'auditReceipt':not preview,
                 'supportInAudit':info.get('support_location')=='external_static_audit',
-                'supportAvailable':bool(metadata.get('static_audit')), 'auditFields':info.get('audit_fields', {})}
+                'supportAvailable':not preview and bool(metadata.get('static_audit')), 'auditFields':info.get('audit_fields', {})}
         if name in infrastructure:
             feature['name'] = infrastructure[name]['label'] + ' · H3 summary'
             continue
@@ -231,13 +266,15 @@ def append_human(exporter, catalog, root):
             feature['qualifiers'] = list(dict.fromkeys([quantity, *feature['qualifiers']]))
             continue
         feature['definition'] = LIMITS + (' ' + info['limitation'] if info.get('limitation') else '')
+        if preview:
+            feature['definition'] += ' ' + PREVIEW_LIMIT
         if name in metrics and not name.endswith('_collected') and not current:
             feature['definition'] += ' Complete coverage is required: gray means incomplete support, not observed zero. Collected estimates retain available-source allocations with an explicit missing-as-zero assumption.'
-    calendar = next((p for p in source_catalog['products'] if p.get('schema') == 'human.study.calendar_lookup.v2'), None)
+    calendar = next((p for p in source_catalog.get('products', ()) if p.get('schema') == 'human.study.calendar_lookup.v2'), None)
     if calendar and calendar.get('primary_key'):
         product['calendar'] = exporter.write(read_calendar(root, calendar))
     catalog['products']['human-population-r7'] = product
-    if metadata.get('native_features'):
+    if not preview and metadata.get('native_features'):
         payload = native_payload(root/native['artifact']['path'])
         if len(payload['features']) != native['artifact']['features']:
             raise ValueError('Native feature count mismatch')
@@ -260,9 +297,11 @@ def append_human(exporter, catalog, root):
         exporter.report.append({'product':'human-native-features','records':native['artifact'].get('records',native['artifact']['rows']),
             'features':len(payload['features']),'category_parity':'exact','source_sha256':native['artifact']['sha256']})
     catalog['features'].extend(features)
-    catalog['datasets']['human'] = {'name': 'Human', 'release': source['release'], 'status': 'partial static research product',
-                                    'manifestSha256': verified['catalog']['sha256'], 'limitations': LIMITS + ' Infrastructure: retained partial source inventory; mapped does not establish current public access or use. Source dates and restrictions remain per record.'}
-    if bindings(root) != verified:
+    catalog['datasets']['human'] = {'name': 'Human', 'release': source['release'],
+        'status': 'pinned population preview; audit unavailable' if preview else 'partial static research product',
+        'manifestSha256': manifest_sha,
+        'limitations': LIMITS + ' ' + (PREVIEW_LIMIT if preview else 'Infrastructure: retained partial source inventory; mapped does not establish current public access or use. Source dates and restrictions remain per record.')}
+    if (not pinned_population_preview(Path(root)) if preview else bindings(root) != verified):
         raise ValueError('Human inputs changed during preparation')
 
 

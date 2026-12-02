@@ -218,3 +218,51 @@ without a date shift. Desktop and narrow layouts remained readable and scrollabl
 The normal cold-start app also validated its other domain caches; no Data files
 were written. Preview processes were stopped after QA. Screenshot evidence is
 retained in the Codex task-3 workspace, not duplicated with datasets.
+
+## Population preview — 2026-11-05
+
+The October 25 static Parquet matches the SHA-256 recorded by the producer's preservation
+review. The original receipt and its checksum-bound static audit are absent. The Features
+reader can show the five delivered population estimates for 13,461 native R7 cells with a
+visible audit-unavailable qualification. It preserves the US 2020 / Canada 2021 source vintages
+and the producer's collected-source estimates. Per-cell source completeness and zero-imputation
+flags are unknown. Infrastructure and the civil calendar are withheld from this preview.
+
+Only the pinned file is eligible, and only when both evidence paths are absent. Evidence
+reappearing at either path invalidates the preview and returns to strict validation.
+Relationships, offline export preparation and producer validation require the normal receipt.
+
+## Separate regional delivery browser check — 2026-11-05
+
+Chromium 149 ran against the new delivery through an isolated
+`MARINECAST_DATA_ROOT` at `.marinecast-work/human/rebuild-20261105/Data`
+under the MarineCast workspace. The API served the expected static checksum
+and matched all 161,532 values across 12 features and 13,461 native R7 cells.
+The calendar asset matched all 13,148 source rows.
+
+All five population estimates, three infrastructure counts and four presence
+indicators were selected on the map. Clicking a cell in each layer returned
+the expected H3 key and value. Population Insights displayed the expected
+audit coverage for each checked cell. The calendar controls displayed Canada
+Day in America/Vancouver on 2024-07-01 and Independence Day in
+America/Los_Angeles on 2024-07-04. The Human availability warning was absent.
+The browser still displayed a separate Hydrology warning.
+
+This check used the separate delivery. The canonical files and their
+population-preview eligibility are preserved. Screenshots and browser readback
+are retained in workspace-relative `Reports/human-delivery-rebuild-2026-11-05/`.
+
+## Default data root after promotion — 2026-11-05
+
+Chromium 149 verified the promoted delivery with `MARINECAST_DATA_ROOT` unset.
+The API's Human checksum matched `Data/Human/static.parquet`. All 161,532
+static values across 13,461 R7 cells and all 13,148 calendar rows matched the
+canonical Parquets. All 12 layers rendered, and a clicked cell in each
+returned the expected H3 key and value. The population Insights coverage and
+both country calendar controls matched the reviewed delivery.
+
+The initial browser attempt timed out waiting for the map during cold startup.
+The verification passed after the app's catalogs loaded, and no source
+availability warning was visible. All 16 Human adapter tests passed.
+The readback and screenshots are in workspace-relative
+`Reports/human-delivery-promotion-2026-11-05/`.

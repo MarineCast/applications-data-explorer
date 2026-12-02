@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import h3
 import pyarrow as pa
@@ -13,6 +14,69 @@ from prepare_seascape import digest, unpack
 
 
 class HumanInputTests(unittest.TestCase):
+    def test_pinned_population_preview_keeps_strict_reads_and_invalidates_on_receipt(self):
+        from human_input import PREVIEW_AUDIT_SHA256
+        from local_data import Reader, Sources
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            root = workspace/'Data/Human'
+            root.mkdir(parents=True)
+            receipt = workspace/'evidence/catalog.json'
+            audit = receipt.with_name('static-audit.parquet')
+            field = 'population_within_100km'
+            cell = h3.latlng_to_cell(48, -123, 7)
+            metadata = {'schema': 'human.study.static.v6', 'population': {'fields': {field: {
+                'units': 'persons', 'method': 'area_weighted_collected_sources_missing_as_zero.v1',
+                'support_location': 'external_static_audit', 'audit_fields': {'coverage_status': 'coverage'},
+            }}}, 'infrastructure_fields': {'has_port': {}}, 'static_audit': {'artifact': {
+                'path': str(audit), 'sha256': PREVIEW_AUDIT_SHA256, 'rows': 1}}}
+            delivery = {'schema': 'human.delivery.final_only.v7', 'receipt_path': str(receipt),
+                        'catalog': {'default_population': {'field': field}}}
+            table = pa.table({'h3_index': [cell], 'h3_resolution': [7], field: [0.], 'has_port': [0]})
+            path = root/'static.parquet'
+            pq.write_table(table.replace_schema_metadata({b'human_study': json.dumps(metadata).encode(),
+                           b'human_delivery': json.dumps(delivery).encode()}), path)
+            sources = Sources(workspace/'Data', workspace/'public', workspace/'study.json')
+            reader = Reader(sources, allow_human_population_preview=True)
+            strict = Reader(sources)
+            self.addCleanup(reader.close)
+            self.addCleanup(strict.close)
+            with patch('human_input.PREVIEW_SHA256', digest(path)), patch('human_input.PREVIEW_ROWS', 1):
+                with self.assertRaises(FileNotFoundError):
+                    strict.get('human')
+                initial = reader.get('human')
+                catalog = initial['catalog']
+                self.assertEqual([f['column'] for f in catalog['features']], [field])
+                self.assertFalse(catalog['features'][0]['populationEvidence']['auditReceipt'])
+                self.assertEqual(catalog['features'][0]['qualifiers'], [])
+                product = catalog['products']['human-population-r7']
+                self.assertNotIn('calendar', product)
+                asset = initial['assets'][product['columns'][field]['url']]
+                self.assertEqual(unpack(json.loads(asset.read_text())), [0.])
+                receipt.parent.mkdir()
+                receipt.write_text('{}')
+                self.assertNotEqual(sources.version('human'), initial['version'])
+                with self.assertRaises(KeyError):
+                    reader.get('human')
+
+    def test_output_owned_receipts_and_temporary_audit_rejection(self):
+        from human_input import verify_static_audit
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)/'Human';root.mkdir()
+            table=pa.table({'h3_index':[h3.latlng_to_cell(48,-123,7)]})
+            static=root/'static.parquet';pq.write_table(table,static)
+            audit=table.replace_schema_metadata({b'human_static_audit':json.dumps({'schema':'human.static.audit.v1'}).encode()})
+            for parent,allowed in [(root/'receipts/run',True),(root/'tmp/run',False),(root,False)]:
+                parent.mkdir(parents=True,exist_ok=True);path=parent/'static-audit.parquet';pq.write_table(audit,path)
+                info={'static_audit':{'schema':'human.static.audit.v1','columns':['h3_index'],
+                    'artifact':{'path':str(path),'rows':1,'sha256':digest(path)}}}
+                if allowed:
+                    self.assertEqual(verify_static_audit(static,info,parent/'catalog.json')['sha256'],digest(path))
+                else:
+                    with self.assertRaisesRegex(ValueError,'binding mismatch'):
+                        verify_static_audit(static,info,parent/'catalog.json')
+
     def test_exact_values_missingness_status_and_tamper_rejection(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

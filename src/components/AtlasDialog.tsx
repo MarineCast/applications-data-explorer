@@ -4,10 +4,12 @@ import { X } from "lucide-react";
 export default function AtlasDialog({
   title,
   onClose,
+  header,
   children,
 }: {
   title: string;
   onClose: () => void;
+  header?: ReactNode;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -26,7 +28,7 @@ export default function AtlasDialog({
       }}
     >
       <header>
-        <h2>{title}</h2>
+        {header ?? <h2>{title}</h2>}
         <button
           aria-label={`Close ${title.toLowerCase()}`}
           onClick={onClose}

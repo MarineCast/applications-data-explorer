@@ -1,0 +1,119 @@
+{
+  "owner": "Seasonal multi-year comparison",
+  "date": "2026-11-18",
+  "source": "Frozen all-report archive referenced in place; no raw copy",
+  "output": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-window",
+  "output_bytes": 3658332,
+  "cleanup": "retain research product and QA evidence; no deletions",
+  "artifacts": [
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.tsx",
+      "bytes": 22993,
+      "sha256": "8223d40c73e20ece79d2e4172fb0d8c39fa52eff73bdd362e125c1fe3e3ea2c2"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.css",
+      "bytes": 22498,
+      "sha256": "3305765ea46a6452802c341083868cfa9fcca556f5c09caad66a560632838076"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/SeasonalChart.tsx",
+      "bytes": 13146,
+      "sha256": "13b1001e6d2abb3c5e3d67338bc79ddf637aebe00f6441581a0db41aafbf8cf0"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/seasonal_activity.py",
+      "bytes": 26383,
+      "sha256": "0e46fc97b61afaf840f268c6c8fe409e86f85e11008f744b2fc5448b2640e416"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.test.tsx",
+      "bytes": 8185,
+      "sha256": "d807eb85653d185c9389f1011ebcdef7269af86776b8dd60b6608fff0265921a"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/SeasonalChart.test.tsx",
+      "bytes": 5814,
+      "sha256": "29668ed0d9ce4bcd7f9d254c7e85090d24f09cc41ea386ab999c908ae6e398e6"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/test_seasonal_activity.py",
+      "bytes": 12534,
+      "sha256": "dbc0c43be77db71f2c6103a761dad5eaeef5922e170426095cb8bcfbbe976a78"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-multi-year.jpg",
+      "bytes": 129589,
+      "sha256": "6e4e46a9c922d8c2cb5c0bf6fa5f3e085f1d546e05756b95b2015b439df4281c"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/src/orcacast/models/seasonal_activity/extend_window.py",
+      "bytes": 5548,
+      "sha256": "3f9042e1113b1e71b90fdc2b3bbff6b811fefbc466de2e7ecbd94b0880ff7fbe"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/src/orcacast/models/seasonal_activity/period_uncertainty.py",
+      "bytes": 12456,
+      "sha256": "e4fff906cadc4992491149858feb3bd28d3a5bb57972cadbb8c4134accbd4930"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-window/manifest.json",
+      "bytes": 5141,
+      "sha256": "709c332c8b11673d0a46bd653d2324cbc16daef13d65204282730d72d5dc4d7e"
+    }
+  ],
+  "validation": {
+    "producer_tests": 404,
+    "focused_ui_tests": 7,
+    "seasonal_api_tests": 11,
+    "weekly_rows": 86496,
+    "period_rows": 21216,
+    "comparison_rows": {
+      "weekly": 424,
+      "monthly": 96,
+      "yearly": 8
+    }
+  },
+  "preview": {
+    "url": "http://127.0.0.1:5177/#models?view=forecasts",
+    "status": "left running"
+  },
+  "staging": [
+    {
+      "path": "/private/tmp/seasonal-window-fit.log",
+      "purpose": "bounded validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retain"
+    },
+    {
+      "path": "/private/tmp/seasonal-window-ui-tests.log",
+      "purpose": "bounded validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retain"
+    },
+    {
+      "path": "/private/tmp/seasonal-window-api-tests.log",
+      "purpose": "bounded validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retain"
+    },
+    {
+      "path": "/private/tmp/seasonal-window-model-tests.log",
+      "purpose": "bounded validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retain"
+    },
+    {
+      "path": "/private/tmp/seasonal-window-build.log",
+      "purpose": "bounded validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retain"
+    },
+    {
+      "path": "/private/tmp/seasonal-window-lint.log",
+      "purpose": "bounded validation log",
+      "expected_bytes": 200000,
+      "cleanup": "retain"
+    }
+  ]
+}

@@ -21,6 +21,9 @@ import type { PaletteId } from "../data/colorScale";
 import { scalePercent } from "../data/viewshedScale";
 import { createViewshedScale } from "../data/viewshedScale";
 import type { ViewshedScaleMode } from "../data/viewshedScale";
+import RegionalViewshedLayer from "./RegionalViewshedLayer";
+import type { RegionalMap } from "./RegionalViewshedLayer";
+import type { RegionalCatalog } from "../data/regionalViewshed";
 import "./ViewshedLayer.css";
 
 const metrics: { id: ViewMetric; name: string; detail: string }[] = [
@@ -42,8 +45,10 @@ export interface ViewshedIntegration {
   available: string[]; names: Record<string, string>; onSelect: (domain: string) => void;
   headerHost?: HTMLElement | null;
   onMapChange: (view: ViewshedMapProps | undefined) => void;
+  onRegionalMapChange?: (view: RegionalMap | undefined) => void;
 }
-function PilotLayer({ data, onContextChange, integration }: { data: ViewshedData; onContextChange?: (context: string) => void; integration: ViewshedIntegration }) {
+/** Render the retained pilot with its clipped geometry and saved score denominators. */
+function PilotLayer({ data, integration }: { data: ViewshedData; integration: ViewshedIntegration }) {
   const onMapChange = integration.onMapChange;
   const availableMetrics = metrics.filter(m => data.catalog.version === 2 || (!m.id.startsWith("weight_") && m.id !== "above_ground_lower"));
   const [panel, setPanel] = useState<Panel>(null);
@@ -134,8 +139,6 @@ function PilotLayer({ data, onContextChange, integration }: { data: ViewshedData
     (score[metric]! < colorScale.edges[0] - 1e-12 || score[metric]! > colorScale.edges[10] + 1e-12)).length : 0;
   const inspected = scores.find(s => s.target_h3 === target);
   const displayMetric = metrics.find(m => m.id === metric)!;
-  const context = `${mode === "targetSources" ? `Land sources for water: ${waterTarget}` : mode === "source" ? `Source: ${sourceLabel(source)}` : metric.startsWith("weight_") || metric === "above_ground_lower" ? "Average target weight" : "Average target viewability"} / ${displayMetric.name}`;
-  useEffect(() => { onContextChange?.(context); }, [context, onContextChange]);
   const closePanel = () => { setPanel(null); (panelKind === "legend" ? legendButton : toolsButton).current?.focus(); };
   const colorControls = { palette, scaleMode, scale: colorScale, rangeDraft, draftValid, saturatedTargets, opacity, gridVisible, onGridVisible: setGridVisible,
     smoothing, onSmoothing: setSmoothing,
@@ -278,20 +281,23 @@ function PilotLayer({ data, onContextChange, integration }: { data: ViewshedData
   </section>;
 }
 
-export default function ViewshedLayer({ onContextChange, integration }: { onContextChange?: (context: string) => void; integration: ViewshedIntegration }) {
+/** Mount the regional or pilot product on the existing Features map. */
+export default function ViewshedLayer({ integration }: { integration: ViewshedIntegration }) {
   const revision = useDataRevision(["viewshed"]);
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<{ attempt: number; data?: ViewshedData; error?: string }>();
+  const [result, setResult] = useState<{ attempt: number; revision: number; data?: ViewshedData | RegionalCatalog; error?: string }>();
   useEffect(() => {
     let cancelled = false;
-    loadViewshed().then(data => { if (!cancelled) setResult({ attempt, data }); }).catch((e: unknown) => {
-      if (!cancelled) setResult({ attempt, error: e instanceof Error ? e.message : "Cannot load viewshed data." });
+    loadViewshed(true).then(data => { if (!cancelled) setResult({ attempt, revision, data }); }).catch((e: unknown) => {
+      if (!cancelled) setResult({ attempt, revision, error: e instanceof Error ? e.message : "Cannot load viewshed data." });
     });
     return () => { cancelled = true; };
   }, [attempt, revision]);
-  const current = result?.attempt === attempt ? result : undefined;
-  if (current?.data) return <PilotLayer data={current.data} onContextChange={onContextChange} integration={integration} />;
+  const current = result?.attempt === attempt && result.revision === revision ? result : undefined;
+  if (current?.data && "roles" in current.data) return <RegionalViewshedLayer key={current.data.snapshot}
+    catalog={current.data} integration={integration} />;
+  if (current?.data && "catalog" in current.data) return <PilotLayer data={current.data} integration={integration} />;
   return <aside className="viewshed-load hosted-viewshed-load" aria-label="Viewshed data"><Eye size={32} /><h1>Viewshed</h1><button onClick={() => integration.onSelect("seascape")}>Return to Seascape layers</button>
-    {current?.error ? <WarningNotice title="Viewshed data unavailable" message={current.error} onRetry={() => setAttempt(a => a + 1)} retryLabel="Retry viewshed data" /> : <p role="status">Loading the local viewshed pilot…</p>}
+    {current?.error ? <WarningNotice title="Viewshed data unavailable" message={current.error} onRetry={() => setAttempt(a => a + 1)} retryLabel="Retry viewshed data" /> : <p role="status">Loading the local viewshed…</p>}
   </aside>;
 }

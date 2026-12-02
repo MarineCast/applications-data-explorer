@@ -17,6 +17,7 @@ import time
 import h3
 import numpy as np
 import pandas as pd
+import pyarrow as pa
 import pyarrow.parquet as pq
 from scipy.stats import pearsonr, spearmanr
 
@@ -125,6 +126,8 @@ class Relationships:
         if domain not in {'seascape', 'governance', 'human'}:
             raise AnalysisError(UNAVAILABLE.get(domain, 'Unsupported product.'), 422)
         with self.lock:
+            if domain == 'seascape':
+                return self.reader.seascape_generation(for_analysis=True)
             return self.reader.get(domain)
 
     @staticmethod
@@ -157,7 +160,7 @@ class Relationships:
             quality = f.get('role') == 'source_quality_or_context' or bool(re.search(
                 r'QC|STATUS|VALID_NEIGHBOR|SOURCE_|GENERALIZED|LAND_FOOTPRINT|REPRESENTATIVE_POINT|H3_RESOLUTION|FRACTION_SUM|DIAGNOSTIC|RECORDS_EXCLUDED|PIXEL_COUNT|SPATIAL_SUPPORT', f['column'].upper()))
             unsupported = None
-            if f.get('geometryGroup') or 'cells' not in p and 'slices' not in p:
+            if f.get('geometryGroup') or not any(key in p for key in ('cells', 'slices', 'deferred')):
                 unsupported = 'Native geometry records require their own observation unit; a cell join is unavailable.'
             if f.get('circular') or re.search(r'(?:BEARING|DIRECTION|ORIENTATION).*DEG|BEARING_DEG|ORIENTATION_DEG', f['column'].upper()):
                 unsupported = 'Circular variables require circular statistics; linear correlation is unsupported.'
@@ -175,15 +178,15 @@ class Relationships:
     def catalog(self, domain='seascape', resolution=6, search='', family='', quality=False, cursor=0, limit=100):
         if domain in UNAVAILABLE:
             return {'fields': [], 'families': [], 'total': 0, 'next': None, 'unavailable': UNAVAILABLE[domain]}
-        fs = self.fields(domain)
-        families = sorted({f['family'] for f in fs if f['resolution'] == resolution})
-        fs = [f for f in fs if f['resolution'] == resolution and (quality or not f['quality'])
+        domain_fields = self.fields(domain)
+        families = sorted({f['family'] for f in domain_fields if f['resolution'] == resolution})
+        fs = [f for f in domain_fields if f['resolution'] == resolution and (quality or not f['quality'])
               and (not family or f['family'] == family)
               and search.casefold() in (f['name'] + ' ' + f['column']).casefold()]
         fs.sort(key=lambda f: (f['family'], f['name'], f['key']))
         defaults = []
         if domain == 'seascape' and resolution in [6, 8]:
-            all_fields = {f['column']: f for f in self.fields(domain) if f['resolution'] == resolution}
+            all_fields = {f['column']: f for f in domain_fields if f['resolution'] == resolution}
             defaults = [all_fields[k] for k in ['SUBSTRATE_MODEL__MODELED_SEDIMENT_SAND_FRACTION', 'SUBSTRATE_MODEL__MODELED_SEDIMENT_MUD_FRACTION', 'SUBSTRATE_MODEL__MODELED_SEDIMENT_GRAVEL_FRACTION'] if k in all_fields]
             contour = next((f for f in all_fields.values() if f['column'].upper().endswith('DISTANCE_TO_ISOBATH_50_M')), None)
             if contour: defaults.append(contour)
@@ -276,7 +279,29 @@ class Relationships:
             return self.weather_values(f, query, budget)
         item = self.component(f['dataset']); p = item['catalog']['products'][f['productId']]
         p = p['slices'][query['slice']] if 'slices' in p else p
-        cells = self.asset(item, p['cells'])['ids']
+        if p.get('rows', 0) > MAX_ROWS:
+            raise AnalysisError('Observation limit exceeded; choose a smaller supported slice.', 413)
+        if 'deferred' in p:
+            selected = p['deferred']
+            with self.lock:
+                table = item['store'].table(f['productId'], selected['slice'])
+                if self.sources.version('seascape') != item['version']:
+                    raise AnalysisError('Seascape changed during the selected read. Refresh the catalog.', 409)
+            cells = table['H3_INDEX'].to_pylist()
+            columns = table.column_names
+
+            def column_values(name):
+                column = table[name]
+                values = column.to_pylist()
+                if pa.types.is_date(column.type) or pa.types.is_timestamp(column.type):
+                    return [v.isoformat() if v is not None else None for v in values]
+                return values
+        else:
+            cells = self.asset(item, p['cells'])['ids']
+            columns = p.get('columns', {})
+
+            def column_values(name):
+                return decode(self.asset(item, columns[name]))
         if any(not h3.is_valid_cell(k) or h3.get_resolution(k)!=f['resolution'] for k in cells):
             raise AnalysisError('Invalid/native H3 resolution mismatch.', 503)
         qualifiers = {}
@@ -296,17 +321,19 @@ class Relationships:
                 vals.append(' + '.join(sorted(names)) if names else 'No recorded memberships · observed support')
             qualifiers = dict(Counter(v['statuses']))
         else:
-            if f['column'] not in p['columns']:
+            if f['column'] not in columns:
                 raise AnalysisError('Field has no supported scalar encoding.', 422)
             from biogenic_input import anthropogenic_public_values
-            vals = anthropogenic_public_values(f, decode(self.asset(item, p['columns'][f['column']])))
+            vals = anthropogenic_public_values(f, column_values(f['column']))
             if f['kind'] == 'categorical':
                 vals = [None if x is None else str(x) for x in vals]
             # Preserve delivered QC as visible context. Null eligibility comes from the validated adapter.
-            for col,b in p['columns'].items():
-                if ('STATUS' in col.upper() or col.upper().endswith('QC')) and col in next((x.get('qualifiers',[]) for x in item['catalog']['features'] if x['column']==f['column'] and x['resolution']==f['resolution']),[]):
+            declared = next((field.get('qualifiers', []) for field in item['catalog']['features']
+                             if field['column'] == f['column'] and field['resolution'] == f['resolution']), [])
+            for col in columns:
+                if ('STATUS' in col.upper() or col.upper().endswith('QC')) and col in declared:
                     if len(qualifiers)>=8:break
-                    qvals=decode(self.asset(item,b));counts=Counter(str(x) for x in qvals if x is not None)
+                    qvals=column_values(col);counts=Counter(str(x) for x in qvals if x is not None)
                     if len(counts)<=20:qualifiers[col]=dict(counts)
         result = unique_series(cells, vals)
         if f['kind']=='numeric': result=numeric(result)

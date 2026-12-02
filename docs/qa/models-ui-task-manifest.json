@@ -1,0 +1,1071 @@
+{
+  "owner": "Explorer / Models chooser and forecast design",
+  "checked": "2026-11-18",
+  "base_commit": "c233fb0e3b40d53417ec5231d7b58710ec47cae5",
+  "environment": {
+    "node": "v25.6.1",
+    "npm": "11.9.0"
+  },
+  "retained": [
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/App.tsx",
+      "bytes": 8994,
+      "sha256": "1dd8e473310fda6e87f7bed23d9ef9880be0d2b1f57f462db40e0fd806f5b319"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/HomePage.tsx",
+      "bytes": 8281,
+      "sha256": "3d1ab346a3e4905221f4dad6f3f22f75878e7b567c621b5c2147e5e61a0de3c1"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/HomePage.css",
+      "bytes": 16806,
+      "sha256": "10fe17f4a7f8e44c139d7634f0f1c39b3165ebd05f26ea38049f9ef730808af5"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/HomePage.test.tsx",
+      "bytes": 7995,
+      "sha256": "94a8e8af3b8d6c82a3b443d6b32d1ff6e1fd40d60f61661c6e13bcb3bc2f98e6"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/App.test.tsx",
+      "bytes": 5449,
+      "sha256": "96ab11f2770c6c1c3f1fc18fce0577d24b5ceae2d0df839bd441fb1afa8a788b"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ModelsPage.tsx",
+      "bytes": 1700,
+      "sha256": "e63da212636bc2cff34feee4175b66c43e4ca6aa522da2346b5c3c4eff36fe02"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ModelsPage.css",
+      "bytes": 2312,
+      "sha256": "279109ee7e0fa376796ec3e6fbabcafe7e955a78d0e41ece7d9a8b9dbacd989b"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ModelsPage.test.tsx",
+      "bytes": 1691,
+      "sha256": "a212586d902b1e53c55dc2812f65e043cd464e6f29e615565b6ccedd8a7fab06"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.tsx",
+      "bytes": 12887,
+      "sha256": "29069cbab3c25e44ab577a828eae439de192213084ae0c433a38f461326c20b9"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.css",
+      "bytes": 10963,
+      "sha256": "bc974eead67b9582cc86085f4fd7ddb89cfa1cc6214a73549fa9ba37a0a0e15b"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.test.tsx",
+      "bytes": 4408,
+      "sha256": "efdb058abea6fe1507efd588031ced5466d9973b0e196be40ef6d8fafc57d583"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/README.md",
+      "bytes": 96378,
+      "sha256": "a746027ff71376113b9ff72e97cd85a1a4b0122ff4a70ae0b5ccf143044ce9b9"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/imputation.md",
+      "bytes": 8184,
+      "sha256": "8bc79944da544d1d31841d5e4f6db32cc5e0c94f38b6534df5c4d4fd9883069f"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-forecasts.md",
+      "bytes": 7657,
+      "sha256": "2f4ebc7000de517da2413ad9cfea5c158dd9c47a8548bcfcb7c672765ee1f649"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/models-navigation.md",
+      "bytes": 5824,
+      "sha256": "1245feccde32a9ab318044185192fdf7e4fe813850f3a7fb4fc4072c4d071fd6"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/models-chooser-preview.jpg",
+      "bytes": 32360,
+      "sha256": "7944546296b582ffcabb8eece82f35859951879e31c391f7e717871474e5df40"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/models-forecast-preview.jpg",
+      "bytes": 101617,
+      "sha256": "293fbf0e6bef2225a4177e5095fd6a8d3cec16e04c60af40c7f2678189b12309"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/models-folder-tabs-preview.jpg",
+      "bytes": 200433,
+      "sha256": "89ad76912eb8566ecdee6100df39e629e584d2e7cf67942a1fa51ed7071d4d42"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ModelOverlay.tsx",
+      "bytes": 1115,
+      "sha256": "9645052e313d5e74cf05d9193098e70e94beb61c04ece42cf06d749cf0538f44"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ModelOverlay.css",
+      "bytes": 2659,
+      "sha256": "674824f7dbdf72be9afec9ca45be81c6fe3aa22f6614dd3379867fbbe98363bc"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ImputationMap.tsx",
+      "bytes": 4150,
+      "sha256": "b4bf65c4301b97e0043b459f1474f59061d60235f39136ebb8d6a046af176793"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/SeasonalMap.tsx",
+      "bytes": 4427,
+      "sha256": "1d8df923cc9c8380b2369f9e90533b3e157efbaa49d62421edfa50dbb682e5ff"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.tsx",
+      "bytes": 12340,
+      "sha256": "5824ab39b500839572718bb08037d05d586821b99a4c57cd9ee7d5b84ddb7f36"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.test.tsx",
+      "bytes": 3232,
+      "sha256": "a6359f725293f7c691a18d6f9b85ace670ba6ca2762c51a414f574210d4358df"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/models-collapsed-preview.jpg",
+      "bytes": 264891,
+      "sha256": "aad875a54345417b819b162504460efe8da0c565fa8cb930dde434b8e9a5b88d"
+    }
+  ],
+  "temporary": [
+    {
+      "path": "/tmp/update_models_ui.py",
+      "purpose": "task edit script or bounded validation log",
+      "expected_max_bytes": 100000,
+      "actual_bytes": 5942,
+      "cleanup": "retained small task artifact; no permanent deletion requested"
+    },
+    {
+      "path": "/tmp/models-ui-tests.log",
+      "purpose": "task edit script or bounded validation log",
+      "expected_max_bytes": 100000,
+      "actual_bytes": 9371,
+      "cleanup": "retained small task artifact; no permanent deletion requested"
+    },
+    {
+      "path": "/tmp/models-ui-focused.log",
+      "purpose": "task edit script or bounded validation log",
+      "expected_max_bytes": 100000,
+      "actual_bytes": 615,
+      "cleanup": "retained small task artifact; no permanent deletion requested"
+    },
+    {
+      "path": "/tmp/models-ui-build.log",
+      "purpose": "task edit script or bounded validation log",
+      "expected_max_bytes": 100000,
+      "actual_bytes": 3682,
+      "cleanup": "retained small task artifact; no permanent deletion requested"
+    }
+  ],
+  "build": {
+    "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+    "purpose": "existing configured production build destination reused",
+    "expected_peak_bytes": 100000000,
+    "cleanup": "retained standard build output"
+  },
+  "sources": "Existing Data and OrcaCast outputs referenced through running localhost API; no source copies",
+  "validation": "555 frontend tests passed; focused follow-up, build, lint and diff checks recorded in models-navigation.md",
+  "folder_tab_followup": {
+    "date": "2026-11-18",
+    "validation": "20 focused tests, build, lint; desktop and 390px browser checks",
+    "temporary_logs": [
+      "/tmp/models-folder-tests.log",
+      "/tmp/models-folder-build.log"
+    ],
+    "cleanup": "Small logs retained; no deletion requested"
+  },
+  "collapse_followup": {
+    "date": "2026-11-18",
+    "validation": "7 focused tests; build, lint, desktop/narrow browser checks",
+    "temporary_logs": [
+      "/tmp/models-collapse-tests.log",
+      "/tmp/models-collapse-build.log"
+    ],
+    "cleanup": "Small task logs retained; no deletion requested"
+  },
+  "seasonal_layout": {
+    "checked": "2026-11-18",
+    "purpose": "Verify the renamed Seasonal Activity tab and map workspace layout",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-top-settings.jpg",
+      "bytes": 133233,
+      "sha256": "18d47593d671ed9ce0f1dfb1180a826ee1c80e74d199f96aa792feafbad13728"
+    },
+    "build_path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+    "build_expected_bytes": 10000000,
+    "build_code_revision": "c233fb0e3b40d53417ec5231d7b58710ec47cae5",
+    "validation": "11 focused tests, lint, build, desktop and narrow browser checks",
+    "cleanup": "Reused Explorer dist directory. Retained screenshot and build."
+  },
+  "compact_seasonal_layout": {
+    "checked": "2026-11-18",
+    "purpose": "Verify compact settings and timeline, including Expand",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-compact-workspace.jpg",
+      "bytes": 158090,
+      "sha256": "7cc33cc7c31a61e254b6b3015e510274c309366a806683cf8f8e406d41de0e08"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-compact-workspace-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "7 focused tests, lint, production build and browser checks"
+  },
+  "timeline_resize": {
+    "checked": "2026-11-18",
+    "purpose": "Verify dragging, height limits, keyboard resize and Expand",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-timeline-resize.jpg",
+      "bytes": 147400,
+      "sha256": "cb8296b77688760c66793c59259593d3da088359aedee5411dad2091065ca86e"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-timeline-resize-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "8 focused tests, lint, production build and browser checks"
+  },
+  "timeline_width": {
+    "checked": "2026-11-18",
+    "purpose": "Verify right-edge drag, width reset and legend clearance",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-timeline-width.jpg",
+      "bytes": 141661,
+      "sha256": "fb4e88430d084639e4ad1326ac17aa7a71bd126e39195e9e338d08106283677f"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-timeline-width-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "8 focused tests, lint, production build and browser checks"
+  },
+  "timeline_corner": {
+    "checked": "2026-11-18",
+    "purpose": "Verify simultaneous timeline width and height resizing",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-timeline-corner.jpg",
+      "bytes": 135972,
+      "sha256": "5cfe29318e9f53f0efaf71e3e188d83d27d2930b8ac73d4169656d563c6bb8ba"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-timeline-corner-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "8 focused tests, lint, production build and browser checks"
+  },
+  "timeline_reset_size": {
+    "checked": "2026-11-18",
+    "purpose": "Verify the Reset size button restores both timeline dimensions",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-reset-size.jpg",
+      "bytes": 129728,
+      "sha256": "dfb771093f3ba1ebf998507b52b42aec0511af9f70ab18ba9e52fe58443d460d"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-reset-size-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "7 focused tests, lint, production build and browser checks"
+  },
+  "seasonal_map_controls": {
+    "checked": "2026-11-18",
+    "purpose": "Verify removal of Seasonal Activity map zoom buttons",
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-map-controls-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser check, 4 focused tests, lint and production build"
+  },
+  "timeline_footer": {
+    "checked": "2026-11-18",
+    "purpose": "Verify corner-only resizing and the timeline footer controls",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-timeline-footer.jpg",
+      "bytes": 154047,
+      "sha256": "400d3e5d5bab43177e059503b17ede3aef9887caa21113b661ba47e226278c09"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-timeline-footer-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser check, 7 focused tests, lint and production build"
+  },
+  "timeline_period_dots": {
+    "checked": "2026-11-18",
+    "purpose": "Verify slider controls and the marker for each available period",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-period-dots.jpg",
+      "bytes": 151808,
+      "sha256": "db56013432dd643160eea1830cdd542a98931cacb17f8f6762fbb789dbfd6422"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-period-dots-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser check, 7 focused tests, lint and production build"
+  },
+  "timeline_period_tooltip": {
+    "checked": "2026-11-18",
+    "purpose": "Verify hover previews on the Seasonal Activity timeline",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-period-tooltip.jpg",
+      "bytes": 154449,
+      "sha256": "9396d696713ae8d107ea5737321beabfd1eb30002ce17fcce48da3c00a5275c6"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-period-tooltip-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser check, 7 focused tests, lint and production build"
+  },
+  "seasonal_condensed_controls": {
+    "checked": "2026-11-18",
+    "purpose": "Verify the smaller map legend and slider-only timeline",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-condensed-controls.jpg",
+      "bytes": 151323,
+      "sha256": "aa4124edb8123b95de748a87e7df537ace9d4e1b7702a58674b9296d03bfea5f"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-condensed-controls-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser check, 7 focused tests, lint and production build"
+  },
+  "forecast_year_picker": {
+    "checked": "2026-11-18",
+    "purpose": "Verify the year picker and current API after stale local process restart",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-year-picker.jpg",
+      "bytes": 160953,
+      "sha256": "93d15749bb803ed2639f279545afa91f37d1db91a5a5c64e82d8a45922f32a56"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-year-picker-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-year-picker-api.log",
+        "purpose": "Bounded API test log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser check, 9 focused frontend tests, 11 seasonal API tests, lint and production build"
+  },
+  "forecast_year_default": {
+    "checked": "2026-11-18",
+    "purpose": "Verify the default four-year selection and explain the missing 2026 observed rate",
+    "archive_date_max": "2026-11-06",
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-year-default-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser clean load, 9 focused frontend tests, lint, build and read-only source/forecast checks"
+  },
+  "archive_observation_toggle": {
+    "checked": "2026-11-18",
+    "purpose": "Verify archive observations remain visible with uncertainty bands off",
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-observed-toggle-build.log",
+        "purpose": "Bounded build log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "Browser weekly and yearly plots, 9 focused frontend tests, lint and build"
+  },
+  "archive_2026_overlay": {
+    "checked": "2026-11-18",
+    "purpose": "Verify the 2026 archive-only overlay through November 6",
+    "retained_preview": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-2026-archive.jpg",
+      "bytes": 168757,
+      "sha256": "fca2569efbcdbb4c2c7346b516996c7be5bf91535793e28ffd3f1328f8986ef2"
+    },
+    "retained_product": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-archive",
+      "bytes": 3668522,
+      "manifest_sha256": "786dad5c9dd3f4132336505d5c2c27ec06b5519ede2b2a88672bd092a1f9b137"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-archive-orcacast.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-archive-cli.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-archive-explorer-api.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-archive-explorer-build.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "405 producer tests, 12 seasonal API tests, 10 frontend tests, lint, build, real product and browser readback"
+  },
+  "archive_2026_matched_comparison": {
+    "checked": "2026-11-18",
+    "owner": "OrcaCast seasonal activity and Explorer",
+    "purpose": "Compare forecasts and archive rates over the same 2026 monthly and yearly dates",
+    "runtime": {
+      "python": "3.14.6",
+      "node": "25.6.1"
+    },
+    "producer_code_sha256": "d9bb9134ab25ee97d100e1fcf733b6aef3768ed2c1fd3809045d87c4219e5bff",
+    "retained_source": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-window",
+      "manifest_sha256": "709c332c8b11673d0a46bd653d2324cbc16daef13d65204282730d72d5dc4d7e"
+    },
+    "retained_product": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-matched",
+      "bytes": 3708264,
+      "manifest_sha256": "c41961c729a773f5a3c96eae2e102219e0b85f263c7aa1f526798fc7a819fda1"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      },
+      {
+        "path": "/private/tmp/seasonal-matched-orcacast-cli.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-matched-orcacast-tests.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-matched-explorer-api.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-matched-explorer-tests.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      },
+      {
+        "path": "/private/tmp/seasonal-matched-explorer-build.log",
+        "purpose": "Bounded validation log",
+        "expected_peak_bytes": 20000,
+        "cleanup": "Retained"
+      }
+    ],
+    "validation": "406 producer tests, CLI smoke check, 13 seasonal API tests, 11 focused frontend tests, lint, build, real product and browser readback"
+  },
+  "legend_linked_timeline": {
+    "checked": "2026-11-18",
+    "owner": "Explorer Seasonal Activity",
+    "purpose": "Link plot legend selection to the map and widen the default timeline",
+    "runtime": {
+      "node": "25.6.1"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      }
+    ],
+    "retained_input": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-matched",
+      "bytes": 3708264,
+      "manifest_sha256": "c41961c729a773f5a3c96eae2e102219e0b85f263c7aa1f526798fc7a819fda1"
+    },
+    "validation": "563 frontend tests, lint, production build and desktop and narrow-screen browser checks"
+  },
+  "timeline_forecast_settings": {
+    "checked": "2026-11-18",
+    "owner": "Explorer Seasonal Activity",
+    "purpose": "Move the four forecast controls to the timeline settings popover",
+    "runtime": {
+      "node": "25.6.1"
+    },
+    "staging": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+        "purpose": "Production build",
+        "expected_peak_bytes": 10000000,
+        "cleanup": "Reused owner build directory"
+      }
+    ],
+    "retained_input": {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-matched",
+      "bytes": 3708264,
+      "manifest_sha256": "c41961c729a773f5a3c96eae2e102219e0b85f263c7aa1f526798fc7a819fda1"
+    },
+    "validation": "564 frontend tests, lint, build and desktop and narrow-screen browser checks",
+    "uncertainty_toggle": {
+      "checked": "2026-11-18",
+      "purpose": "Move the plot uncertainty toggle into Forecast settings",
+      "validation": "10 focused frontend tests and live plot and table verification",
+      "staging": "Reused owner build directory"
+    },
+    "refresh_without_top_bar": {
+      "checked": "2026-11-18",
+      "purpose": "Move refresh into settings and free the top of the map",
+      "staging": "Reused owner build directory",
+      "validation": "564 frontend tests, lint, build, desktop and narrow-screen refresh and resize checks"
+    },
+    "granularity_and_review": {
+      "checked": "2026-11-18",
+      "purpose": "Move Granularity and review the updated map and timeline",
+      "staging": "Reused owner build directory",
+      "retained_screenshots": [
+        {
+          "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/seasonal-activity-review/01-weekly-plot.jpg",
+          "bytes": 148827,
+          "sha256": "6e1c7c3e28869f6ea4761462ee8b3e3e39450f088409decf6efdd75acfbdca7c"
+        },
+        {
+          "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/seasonal-activity-review/02-forecast-settings.jpg",
+          "bytes": 141732,
+          "sha256": "0b5b696029e92f9c642848fafd359f4033bd043956fd06c0f1dd95e9f368f7a1"
+        },
+        {
+          "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/seasonal-activity-review/03-mobile-timeline.jpg",
+          "bytes": 60996,
+          "sha256": "926db82ccbbd45473cb9e27c5110cc81a40dbd2b483ee210507c016b1d3c1990"
+        }
+      ],
+      "validation": "564 frontend tests, lint, build, live granularity switching and 390 px keyboard navigation"
+    }
+  },
+  "year_markers_and_date_navigation": {
+    "checked": "2026-11-18",
+    "purpose": "Jump within the retained forecast calendar and select periods on the plot",
+    "staging": "Reused owner build directory",
+    "validation": "564 frontend tests, lint, build, and Safari verification with live map API readback"
+  },
+  "archive_endpoint_and_forecast_types": {
+    "checked": "2026-11-18",
+    "purpose": "Label the observed archive endpoint and distinguish projection periods in the chart",
+    "staging": "Reused owner build directory",
+    "validation": "10 focused frontend tests, lint, build, and weekly, monthly and yearly endpoint readback in both scopes. Browser preview unavailable."
+  },
+  "compact_cutoff_label_review": {
+    "checked": "2026-11-18",
+    "purpose": "Review compact chart labels and keep them clear of the curves",
+    "staging": "Reused owner build directory",
+    "retained_screenshots": [
+      {
+        "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/cutoff-label-review/01-desktop-before.jpg",
+        "bytes": 787533,
+        "sha256": "3353bfb6d92337787b31320ee6bc2581813bf8b13f80d05690348e7cc08c3ff3"
+      },
+      {
+        "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/cutoff-label-review/02-mobile-before.jpg",
+        "bytes": 502634,
+        "sha256": "fe05d5fadf51d5ba2664470c2f32a722005321c48885759e654a06b57ea1b07e"
+      },
+      {
+        "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/cutoff-label-review/03-mobile-after.jpg",
+        "bytes": 499864,
+        "sha256": "9e1332476ccdea57c8d019b8bc2e43451442936af596e6556973d06d8410e779"
+      },
+      {
+        "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/cutoff-label-review/04-mobile-320-after.jpg",
+        "bytes": 479709,
+        "sha256": "189f7ed57e1a6a5aaa08775516d1e12ebc6415d521afa4f4895439a8e3383909"
+      },
+      {
+        "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/cutoff-label-review/05-desktop-after.jpg",
+        "bytes": 779114,
+        "sha256": "17445a0454acd60203d63600f0448dff7146edd1af65f4728b781c6aa318f219"
+      },
+      {
+        "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/cutoff-label-review/desktop-plot.jpg",
+        "bytes": 118227,
+        "sha256": "850274237ea98359ebb5952101f17ffa2fd50556a2ce07e7254017c4431d422c"
+      },
+      {
+        "path": "/Users/tylerstevenson/.codex/visualizations/2026/11/17/01a1e97f-5327-75f1-9b6c-4e664aa2dde2/cutoff-label-review/mobile-plot.jpg",
+        "bytes": 72265,
+        "sha256": "332d74f72c0985ceb86584747234899e8e51f9a762bb4b18e4d408ec9f154ea0"
+      }
+    ],
+    "validation": "Compact desktop and 390 px and 320 px emulated Chrome checks, before and after screenshots, and focused frontend tests"
+  },
+  "compact_region_picker": {
+    "checked": "2026-11-18",
+    "purpose": "Integrate the region picker into the existing timeline footer",
+    "staging": "Reused owner build directory",
+    "validation": "Chrome desktop and 320 px layout checks, native picker opening, focused frontend tests"
+  },
+  "seasonal_map_color_controls": {
+    "checked": "2026-11-18",
+    "purpose": "Change Seasonal Activity map palettes and scaling from its legend",
+    "staging": "Reused Applications/applications-data-explorer/dist (8.1 MiB). Retained the canonical forecast inputs in place and used the existing localhost service. No extra staging or cleanup.",
+    "retained_sha256": {
+      "src/components/SeasonalMap.tsx": "26aa025c22182960740d8ded5d6f93f0654eb880d673e92440cbefc37aa40baf",
+      "src/components/SeasonalScaleLimits.tsx": "35517355fe6526b86e0aae7f15e8170f61a02e72c2db28c4055e8c1d48da4891",
+      "src/data/seasonalMapScale.ts": "ec6574e669eb7eec5f089bd645f0fccc3c2a008cdb6ba56365988b826a061cc1",
+      "src/data/seasonalMapScale.test.ts": "e1eec7e891e71e83a4079ff6e3752a6631beaf14912d75bf44a50eb44b51ac82",
+      "src/pages/SeasonalForecastPage.css": "3319f6e398548ab3acc5841d99df64d336f1c852254e7589bfb31e5eccf691b7"
+    },
+    "validation": "568 frontend tests, lint, production build, desktop Chrome palette and scale changes, and 390 × 615 px Chrome emulation"
+  },
+  "seasonal_map_wheel_zoom": {
+    "checked": "2026-11-18",
+    "purpose": "Restore mouse-wheel zoom on the Seasonal Activity map",
+    "staging": "Reused Applications/applications-data-explorer/dist (8.1 MiB) and verified the existing localhost preview. Stopped the redundant preview on port 5174. No data staging.",
+    "retained_sha256": {
+      "src/components/SeasonalMap.tsx": "8e8b0727e1a1a3edf66c99a8e50d76d951452130237f4c153fd4a2353d412979"
+    },
+    "validation": "Desktop Chrome wheel zoom in and out and scroll isolation for the forecast table and legend, 10 focused frontend tests, lint, production build"
+  },
+  "seasonal_map_reset_view": {
+    "checked": "2026-11-18",
+    "purpose": "Return to the initial Seasonal Activity map camera from the legend",
+    "staging": "Reused Applications/applications-data-explorer/dist and the existing localhost preview. No extra staging or cleanup.",
+    "retained_sha256": {
+      "src/components/SeasonalMap.tsx": "73347c367e7576713cfd0bfb109d28cb5d3d3f051d45b6d53f19e6b32ba05a97",
+      "src/pages/SeasonalForecastPage.css": "8b2d2bae56eb19f1040a80b6c714776cc3deea35524d166d09017988ddb2b1fe"
+    },
+    "validation": "Desktop Chrome camera reset after panning and zooming with a nondefault period and palette, 10 focused frontend tests, lint, production build"
+  },
+  "seasonal_region_hover_tooltip": {
+    "checked": "2026-11-18",
+    "purpose": "Inspect regional forecast values, periods and models from the Seasonal Activity map",
+    "staging": "Reused Applications/applications-data-explorer/dist and the existing localhost preview. Retained forecast inputs in place. No extra staging or cleanup.",
+    "retained_sha256": {
+      "src/components/SeasonalMap.tsx": "f593e9f8e99a553a432df0e7eef25beebf679e594cbce0a2dafaf8e8652edbf8",
+      "src/components/SeasonalMap.test.tsx": "9acbae472cbafb6a44d5f5b62a647a3171b0ccdaaa96ae0d5ba68b5a0607d397",
+      "src/pages/SeasonalForecastPage.tsx": "4a5e3a2023a0be61a7d93a9e73520ed9747cd1d42c7ee6b0bfe6ae4e944e4cf0",
+      "src/pages/SeasonalForecastPage.css": "3c8d7a6b4581323ac9da5f30efe9b9aeecb83ba12b08a4bbc208f77991ac359f"
+    },
+    "validation": "Desktop Chrome weekly A0, monthly A5 and yearly A0 − A5 hover, 15 focused frontend tests, lint, production build"
+  },
+  "seasonal_map_weighted_average": {
+    "checked": "2026-11-18",
+    "purpose": "Choose a map model or display a weighted average of compatible checked forecasts",
+    "staging": "Reused Applications/applications-data-explorer/dist (8.1 MiB) and restarted the existing localhost preview. Retained forecast inputs in place. No staging files or cleanup.",
+    "python": "3.14.6 (orcacast314)",
+    "retained_sha256": {
+      "scripts/seasonal_activity.py": "46642a316a9a8bdc25b7be69fc89a9df12fe6d45ec06de3fab3199e68e832e3c",
+      "scripts/test_seasonal_activity.py": "7c32075a4fc3a6434b63da0aea85e584b1c86eb9e52fcd5be0456029cb725af7",
+      "src/components/SeasonalMap.tsx": "672dde84e2880e8dda33356096eca9572596975fa358020d2f602becfe6568f5",
+      "src/components/SeasonalMapWeights.tsx": "3e949ac311f818457fcf4c182837ac6d599e96dd1664013256168fb5ede07ca2",
+      "src/data/seasonal.ts": "ee79b069fd6f47b87a9e9b6189bd83766320fed21c9e543a6be007e47db29178",
+      "src/pages/SeasonalForecastPage.tsx": "4520f889cf1ed9526501b5d1dcb79b44f71e66c2a424260d05e8f58e695fbc26",
+      "src/pages/SeasonalForecastPage.css": "42a10de604742289fccf362d09b1aef95df8414c0e37380e064f156578cce4ad",
+      "src/pages/SeasonalForecastPage.test.tsx": "baf690336663f0aa1756ac6c2d93f2ab11732f5625df0834a282a9af727729a1"
+    },
+    "validation": "570 frontend tests, 15 seasonal API tests, lint, production build, Chrome weighted-map controls and tooltip, and formula and support readback for 67 retained regions per granularity"
+  },
+  "seasonal_weighted_plot_and_table": {
+    "checked": "2026-11-18",
+    "purpose": "Compare the weighted forecast with the individual models and observed archive in Plot and Table",
+    "staging": "Reused Applications/applications-data-explorer/dist (8.1 MiB) and the existing local preview. Retained forecast inputs in place. No extra staging or cleanup.",
+    "retained_sha256": {
+      "src/components/SeasonalChart.tsx": "acc826c5aa02f709ef6741e3302f3029c88b9f65987868049c18ec84f5b072a2",
+      "src/components/SeasonalChart.test.tsx": "ecc16edd9ada88b58366eef096d2f5fb061b7bd49c609e36340223c5fdf6bdd0",
+      "src/pages/SeasonalForecastPage.tsx": "539ab25eb311e293edd14543b2d9d1676b3a85e217f64aeb996fc9b2a80bb178",
+      "src/pages/SeasonalForecastPage.test.tsx": "941cd9b4b7efed51a8a68ca7d1cf875d7cebf9b7d9d9cd997fa08e744576f58d",
+      "src/pages/SeasonalForecastPage.css": "4ddb206fdcc8491a6692c6b1dcb4c3a2e8629e2de95e722781d52ae70a7c1b00"
+    },
+    "validation": "570 frontend tests, lint, production build, and desktop Chrome plot, weekly table, and matched 2026 annual study-wide and regional comparison"
+  },
+  "seasonal_weighted_predictive_ranges": {
+    "checked": "2026-11-18",
+    "purpose": "Display model-conditional 90% intervals for user-weighted seasonal forecasts",
+    "staging": "Reused Applications/applications-data-explorer/dist (8.1 MiB) and the localhost preview. Read the retained distribution companion in place. No data staging or cleanup.",
+    "python": "3.14.6 (orcacast314)",
+    "retained_input": {
+      "path": "Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-matched/weekly-distributions.parquet",
+      "sha256": "358b2e0c074642c63845129ce53ffd5af11d19189c3e222f281cf2a1785f20f8"
+    },
+    "retained_sha256": {
+      "scripts/seasonal_activity.py": "d5d8865f8486cd36d3b53b432fd3b2f5cf946e0b0a8dcb29542aeda605047d5a",
+      "scripts/seasonal_blend.py": "ffcfac97d26a2885b85d5f7ec29dcee7b729143ab7c3e4cdd149a60a3db23d08",
+      "scripts/test_seasonal_activity.py": "aea189373fd3475090086364023c404ad0b72c859aa713ce9cb0118acb485584",
+      "src/components/SeasonalChart.tsx": "96e803035d407b0b735e9aedd87ef69a688861ce2eac07b602af311c9fb70452",
+      "src/components/SeasonalChart.test.tsx": "127eef2e81865d4557b9e0e5f242dab96c3f1a76da13bcce17fde329dc87715c",
+      "src/data/seasonal.ts": "200238aa1bd679683caa00e4c22d55aa0773721a6287169475b460aed59ff556",
+      "src/pages/SeasonalForecastPage.tsx": "df60e7f57c9ad3eba8b0bd5c623ca1042038d96c1e76129f14d25815e8228cfe",
+      "src/pages/SeasonalForecastPage.test.tsx": "f39bc183e6f59f265b3a34585e77897ce694b15f17350be7125e8f0462e62072"
+    },
+    "validation": "572 frontend tests in the documented single-worker run, 17 seasonal API tests, lint, production build, Chrome weekly and monthly checks, annual chart test, and 3,156 exact single-component comparisons with retained ranges"
+  },
+  "seasonal_activity_layout": {
+    "checked": "2026-11-18",
+    "purpose": "Make seasonal comparisons easier to reach on mobile and expose the active map model and period",
+    "staging": "Reused Applications/applications-data-explorer/dist (8.1 MiB) and the local preview. Retained forecast inputs in place. No additional staging or cleanup.",
+    "retained_sha256": {
+      "README.md": "8204182d84b29d01779b7fb49dea2214a46cced2dcd8e6290585d58b529c6b25",
+      "docs/qa/seasonal-forecasts.md": "f100c856a53c4bfbd4c33f65c7088c48aa3b1f38ad8f2d638fe15c26acc520bd",
+      "src/components/ModelOverlay.tsx": "f136a234f4074444dca58bf2ad06466043f2487eb55c14aa2b72ce980d92bc58",
+      "src/components/SeasonalChart.tsx": "137debf1413b4b2f3c43d8a146efb38468e46724afcbe6d89813568c42064edb",
+      "src/components/SeasonalChart.test.tsx": "063a4e39c85dc28f146c43edffcf123d543faf50cb0fb536fd8362f6a0471ccc",
+      "src/components/SeasonalMap.tsx": "e6bfb73860d5d874f2adefca456ccc39da4efa0993d5e219d6d1a85c2eb1e943",
+      "src/components/SeasonalMap.test.tsx": "3e479567694f861002df85c3c34a78b84a10975ca7bb7cfd7509a2a0e7ab2523",
+      "src/pages/SeasonalForecastPage.css": "c8ae28669612520637fa0f77a1d81e6ddbc8a096ff0be3acb18d1fcd6317c8b8",
+      "src/pages/SeasonalForecastPage.tsx": "4942b78dd1df777d11ad882a2a273430280a7231fc305bcc413ce38eb89a30ac",
+      "src/pages/SeasonalForecastPage.test.tsx": "70d261816b69c72534a3e82da29e86810171462060ee85495ac053bd731f5bda"
+    },
+    "validation": "572 frontend tests, lint, type checking, production build, and Chrome desktop and emulated 390 × 615 checks"
+  },
+  "seasonal_map_linked_uncertainty": {
+    "checked": "2026-11-18",
+    "purpose": "Emphasize the uncertainty range for the forecast displayed on the Seasonal Activity map and review the Model information dialog",
+    "staging": "Reused Applications/applications-data-explorer/dist (8.1 MiB) and the existing local API. Started the local Vite preview on port 5174. Retained five local screenshots (2.5 MiB) in /private/tmp/seasonal-model-information-review-20261118. No forecast data copies or cleanup.",
+    "retained_sha256": {
+      "README.md": "161fdb95b85032e314eee79cbaaa12ba9ac29d4162680c854dd131b2c443c836",
+      "docs/qa/seasonal-forecasts.md": "3f31ced7a0995fe010cac797f0d76765810b67a0cb0dcece04acbd0094857109",
+      "src/components/SeasonalChart.tsx": "c22aa0d61307a854a1151849c5f72d63a2fa5a093b9b0fd09294eb87d704b663",
+      "src/components/SeasonalChart.test.tsx": "a916b40f6bf4b89ebdafad2b2d0515923b8ea5f7883f1dff5851b6c5008bb697",
+      "src/pages/SeasonalForecastPage.css": "4eacf9e6cd4d60d27e81f54179981a742b8bd49e199e97cb914093e44f2ccf8d",
+      "/private/tmp/seasonal-model-information-review-20261118/01-guide.jpg": "b130ca5903f34e54cf8aeaf26e0f6e71cc138e29a125821f6283ac0ebb946032",
+      "/private/tmp/seasonal-model-information-review-20261118/02-current-forecast.jpg": "f12f7043cb8dad86de139f1ed1fde1f2fd38d5b20b4df9f241ecc0ea06cde45c",
+      "/private/tmp/seasonal-model-information-review-20261118/03-evaluation.jpg": "b40c20a580cfa229611f66882bdddd7ae063783ab374511b431be4126d879d70",
+      "/private/tmp/seasonal-model-information-review-20261118/04-single-model-band.jpg": "9de64a3bb910cbe6c9506c3f6ea3f2a7d74f81fd9cac8fd6f12c30829333ad29",
+      "/private/tmp/seasonal-model-information-review-20261118/05-weighted-band.jpg": "4c669a52c3067b8d822ceb7e40f5275b262e453ba59b56f17c414999b17a55c1"
+    },
+    "validation": "572 frontend tests, lint, production build, desktop Chrome with all six models and the weighted average, and desktop screenshots of all three Model information views"
+  },
+  "seasonal_ranked_scores_and_diagnostics": {
+    "checked": "2026-11-18",
+    "purpose": "Rank seasonal reporting backtests and inspect native weekly loss and distribution calibration",
+    "staging": "Reused the existing dist build destination (8.2 MiB). Started the local Vite preview on port 5175 and API on port 8018. Read retained forecast artifacts in place. No additional corpus, screenshot, or cleanup.",
+    "python": "3.14.6 (orcacast314)",
+    "retained_input": "Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261118-matched, verified against its manifest",
+    "retained_sha256": {
+      "README.md": "a5d3bd57da500a7e85c5d4ffccd28e2f1481b90da57d121773b7b08216441ae8",
+      "docs/qa/seasonal-forecasts.md": "8954017632a2d3d5d7708cf5c0b768c12320ded67a74bf6ee3066b3e9963b04e",
+      "scripts/seasonal_activity.py": "e19bdbd7b085593079b4b26568d3e7e03495b7f2d10b52aae6b6b6ea32eb89e5",
+      "scripts/seasonal_diagnostics.py": "5cfcb8de12086d734a50d5e7eeb625be4ab1bed489f121bc5eaa2f523040456a",
+      "scripts/test_seasonal_activity.py": "15b0e59b9a9369adeddb4679dbec8d01b80652e5a7f3c5d0e8269ebf755ab3e1",
+      "src/components/LegendInfo.tsx": "e1cc59dec91fd05155e07c82fc513631ee1871cc4320d544bed11584068340a4",
+      "src/components/SeasonalEvaluationCharts.tsx": "2c27e14af3c80a3830319b0a581aa0ec1bd91a3f784018a40bc9f6bd07450eca",
+      "src/components/SeasonalModelEvaluation.tsx": "d57373440530f168f2b42e6f69adb60bf08d44c9beaffa3e1ae5fe98ff6bd7c4",
+      "src/data/seasonal.ts": "69d82a964d19e68a383dcd875546085195267c896d718e285e4fc452def50a6f",
+      "src/data/seasonalEvaluation.ts": "ab95f7c03da009d26adf4555ae44ede4b18b6334fbf96479d5f1f1c401669481",
+      "src/pages/SeasonalForecastPage.css": "bf58c3e56f68943c69a8c1d04d5502de516aab7cc0db8095b8dc190f62591b81",
+      "src/pages/SeasonalForecastPage.tsx": "bab96a6849a01a55f3ff6341e05839a7ab6ad57086df6db6728b5441e2c1c661",
+      "src/pages/SeasonalForecastPage.test.tsx": "669fdd446864d949e321c7c974ecba82aea71c3bfb6399cf0cbcaba392d61828"
+    },
+    "validation": "573 frontend tests, 18 seasonal API tests, 14 local data API tests, lint, production build, desktop Chrome, and verification of 1,272 weekly points against 24 saved means and 504 calibration coordinates"
+  },
+  "seasonal_diagnostics_recovery": {
+    "checked": "2026-11-18",
+    "purpose": "Simplify the ranking footer and restore diagnostics on the default local preview",
+    "staging": "Reused the local dist build destination and restarted the app-owned preview on ports 5173 and 8001. The preview on 5174 shares the default API. Read retained forecasts in place. No additional staging or cleanup.",
+    "retained_sha256": {
+      "README.md": "5c93bfda212ad2ddcbd48945713315bf94ffa8e985c9f13371e264d5c46838f8",
+      "docs/qa/seasonal-forecasts.md": "f6b71e6c26019ea379aaad9a5c781236303f941fdcbf669f48f920d094fc14a9",
+      "src/components/SeasonalModelEvaluation.tsx": "ab3397954da1f88d26c69539edc051e2afd7cdf03e362c04bc12ee69f924c427",
+      "src/data/seasonal.ts": "0d9fc96b2e5e935b6d493a9d75ea18354616488238919286ef33006aabcb6d06",
+      "src/pages/SeasonalForecastPage.css": "3f317be174e066a0931dd71ffa1b001e2a587b6666b08f7c26bb50770618d156",
+      "src/pages/SeasonalForecastPage.test.tsx": "c4ef95b8255353e2c3a34da9b4362fce6747fa3fcc0ca6f7e7c302bcf8f4382a",
+      "src/pages/SeasonalForecastPage.tsx": "a0e60066d68d200f2de66c523940fb4bb3a416d65c4a4163a59d2fba8275dfb2"
+    },
+    "validation": "17 focused frontend tests, lint, production build, HTTP readback on ports 5173 and 5174, and desktop Chrome on port 5173"
+  },
+  "seasonal_diagnostic_readouts": {
+    "checked": "2026-11-18",
+    "purpose": "Compact the evaluation dialog header and add interactive diagnostic readouts",
+    "staging": "Reused the existing localhost preview and dist build destination (8.2 MiB). Read retained forecasts in place. No additional staging or cleanup.",
+    "retained_sha256": {
+      "README.md": "d97dd81e767adb84e94fa6e1dfc72cbc10f95bb3544f868febb2775fc86b7cfc",
+      "docs/qa/seasonal-forecasts.md": "9e40b7d762ded3bcba0ab498e497a47b1830617f632366605d2ea8b8f3d82eb9",
+      "src/components/AtlasDialog.tsx": "c51c5c0b8a9def59c8e0b436f6e7c3686ab4ef073f5062a5a3fe69360c478963",
+      "src/components/SeasonalEvaluationCharts.tsx": "a2da22fcdde5999b7f3eeaf16565058b176f307ba72000e788c9d22dfd504028",
+      "src/components/SeasonalModelEvaluation.tsx": "dd64926576f2c1a58dba5646bde5439f9a6e2297ff584d076e7e15ac8aacb901",
+      "src/pages/SeasonalForecastPage.css": "090b21b83151d85c9b55a167c4d453931850f515917a981debab32cdba89a267",
+      "src/pages/SeasonalForecastPage.test.tsx": "449040d87a120ec3aa81c6a8421295a4ae6d07348a5804ec6349601116f1367c",
+      "src/pages/SeasonalForecastPage.tsx": "6309961c368c84233a5fc8f142026e403713f37c57fef109d6075a3c742e7e59"
+    },
+    "validation": "573 frontend tests, lint, production build, and desktop Chrome score table and loss and calibration readouts"
+  },
+  "seasonal_diagnostic_expansion": {
+    "checked": "2026-11-18",
+    "purpose": "Expand either seasonal diagnostic plot within the existing evaluation dialog",
+    "staging": "Reused the existing local preview and dist build destination. No forecast copies or extra staging.",
+    "retained_sha256": {
+      "README.md": "c82447807f555f940b54ec6322254c51b2edd6c2054e9c7834a1c2b402b0b9d1",
+      "docs/qa/seasonal-forecasts.md": "870653fdf95a123f338d36618580e5018f7bdeb8264f5d92a1a086e186d30ec5",
+      "src/components/SeasonalEvaluationCharts.tsx": "b5e17f52a411dbaf244dc6fa3428a1f53253976d3c55e6fb48c45fae3ca0b10f",
+      "src/pages/SeasonalForecastPage.css": "f15ef1be5a9e015dda041941f0abfc5d508fd3f2deb028f2163108145dd404a9",
+      "src/pages/SeasonalForecastPage.test.tsx": "4f89592f4941c113755df21257a645b05d863195f578096759bbc23e9eef0994"
+    },
+    "validation": "17 focused frontend tests, lint, production build, and desktop Chrome expand, restore, and calibration readouts"
+  },
+  "seasonal_ecotype_forecasts": {
+    "checked": "2026-11-18",
+    "purpose": "Fit separate Southern Resident and Bigg’s seasonal reporting models and expose each channel in Explorer",
+    "staging": "Retained two immutable OrcaCast outputs under outputs/seasonal-activity (4.8 MiB total). Read the frozen source in place. Reused Explorer dist and the default localhost preview. No source copies or cleanup.",
+    "environment": {
+      "python": "3.14.6 (orcacast314)",
+      "node": "v25.6.1"
+    },
+    "retained_sha256": {
+      "README.md": "c14a4600f8dfa3bf31794ee4e772797abf1d3ce6a42229009ff36e17bf607341",
+      "docs/qa/seasonal-forecasts.md": "f8e420c9aa28e8f43b36fbc8c4e1a1d6de7b02ce9604b29f333510333db8d2a3",
+      "scripts/seasonal_activity.py": "99fbb957b1a6fc8259c6311e47afa00b34378aef9f9c8fcb81ad2b08fcb7116a",
+      "scripts/test_seasonal_activity.py": "d93ce2ef44ebfece4dc3547eae7e611c1227de25008dcda3d1d4b413213b912b",
+      "src/data/seasonal.ts": "b94f48d2768becd64d22a2a904bf0b6b1c74467794d897ad93c6a749140aee95",
+      "src/components/SeasonalChart.tsx": "71aba2cb4d10d5cb1729e93cb1b10dd80c5a70771dd077363b5ec37ac65dc876",
+      "src/components/SeasonalMap.tsx": "b243479851a39c791a14c7a977089ace10306b81b704973a6f20d2dc5d7324a1",
+      "src/components/SeasonalModelEvaluation.tsx": "dfdb2ab4d5249eac0b8a27af26e4174956d57341566031c9006fa893dd958825",
+      "src/pages/SeasonalForecastPage.tsx": "881eefb6696495266a84fca8aef6ef98b36984f94c3c1bb934d429e0ae621c86",
+      "src/pages/SeasonalForecastPage.css": "150b46ee88df0419d68e9a82faae4cc886f70fbb56c9160c1ac2f6718e124884",
+      "src/pages/SeasonalForecastPage.test.tsx": "dc2f44e90e9884e924ec013fefbc270c57cae9aa438677db278a4aeba7b42892"
+    },
+    "orcacast_sha256": {
+      "README.md": "6d696b057d9f5e2a3a8f2f1d7c1c6a5e764c1a06a3337219c03442c44493b9eb",
+      "notebooks/modeling/models/seasonal-activity/README.md": "0a25795c119c3ebf50f68e03b2a4f1735d7b64be15b509b49290c53fcc9bb483",
+      "notebooks/modeling/models/seasonal-activity/docs/modeling-plan.md": "23280882c2bc29acb3bbde5d1544c03f82d18c611538c60ef7cc7eaa79f3c677",
+      "notebooks/modeling/models/seasonal-activity/docs/explorer-integration.md": "2ff39adcb8fcd7abf944c08defd384d03f3740f0d6077961ec7e2d1bc1ae08cc",
+      "notebooks/modeling/models/seasonal-activity/docs/forecast-product.md": "4938c04f49c5ad4d95e1c35af6e4eccf136c429b17e0254f39dc293c1e6e8bb7",
+      "src/orcacast/models/seasonal_activity/products.py": "4aefde7680fcf101545f64a73991a528ef914ae3a5357ac3abbe2c97c8d5f779",
+      "src/orcacast/models/seasonal_activity/comparison.py": "9db18e376b95ded41054a902ccbe5713009a3ef05ccae1879a055e1b01029604",
+      "src/orcacast/models/seasonal_activity/period_uncertainty.py": "13a2aa3b0c836bc661dae6d1fc5fa3b0a7360d8f65d825861ab84b94c39f481f",
+      "src/orcacast/models/seasonal_activity/extend_window.py": "4e28d2f50a6f8b50d0467a1e278baab21a7e4d18afac7fbf60044bc19e47d513",
+      "src/orcacast/models/seasonal_activity/archive_overlay.py": "5c34f31dbb34399c9ac5f0388f7be8125e844b79b55c14346a42edf3c6dfa6e7",
+      "tests/test_seasonal_comparison.py": "e1513c3c9b1d82be96df91501452d04c9df2e1bdccc26415f2b315585dca8154",
+      "outputs/seasonal-activity/comparison-20261118-known-srkw/manifest.json": "cabd4a4ce4e2940c9fdc3f0da4bf2333ae72cd12efcb3c17f026414b313d90c6",
+      "outputs/seasonal-activity/comparison-20261118-known-transient/manifest.json": "77cfa98aea327cee743bcda2c9b3d094afa4bbaca1084ba841343ce4de5ba06b"
+    },
+    "validation": "407 OrcaCast tests and CLI help, 574 Explorer frontend tests, 19 seasonal API tests, lint, build, two successful fits and independent label/group-day readback, three-channel API readback and desktop Chrome"
+  },
+  "visible_seasonal_ecotype_and_diagnostics": {
+    "checked": "2026-11-18",
+    "purpose": "Expose ecotype on the Seasonal Activity map and fix diagnostic expand icon sizing",
+    "staging": "Reused the local preview and the existing dist build destination. No extra data copies or temporary artifacts.",
+    "environment": {
+      "node": "v25.6.1"
+    },
+    "retained_sha256": {
+      "README.md": "81d8df1d378cff61ed979dd407f24e379a099b6f415fc20a8b6caf2f73f11b0e",
+      "docs/qa/seasonal-forecasts.md": "b70bf0da5a1337c9b8b72ca7ff2e302cd303f9abe4542935df1f321f19fa5b74",
+      "src/pages/SeasonalForecastPage.tsx": "0d1e3b1f65db07354bde58c49b6105211de2f3b65f70bc495449edbcc1a5b450",
+      "src/pages/SeasonalForecastPage.css": "6c3fa9be1b4105ac78da8468b6de753b972a666a973d432b0059160d2ae4dcd5",
+      "src/pages/SeasonalForecastPage.test.tsx": "d9f09fbbd856e0aa36f95d15a42f5532fd3ee4d90dc0d0cb5a7f10566ddaf28a"
+    },
+    "orcacast_sha256": {
+      "notebooks/modeling/models/seasonal-activity/README.md": "8e9e04c7c8dc1a9920592d2d610a70e965d9c94522af196569de7e15cf5ba73a",
+      "notebooks/modeling/models/seasonal-activity/docs/explorer-integration.md": "8fd4be6ea4bdbebba360025bcbbc89f58918c11ef6c05c5be659b5d3e08c9ff3"
+    },
+    "validation": "574 frontend tests, lint, production build, desktop Chrome and 390-pixel Chrome mobile emulation"
+  },
+  "seasonal_plot_tooltip_clipping": {
+    "checked": "2026-11-18",
+    "purpose": "Keep the Seasonal Activity plot tooltip clear of the timeline scroll boundary",
+    "staging": "Reused local Chrome preview and dist build destination. No temporary files or data copies.",
+    "environment": {
+      "node": "v25.6.1"
+    },
+    "retained_sha256": {
+      "README.md": "6127fc1593902772954021120f6fbd43a43ccb5002e2be011bcffc19ead614e5",
+      "docs/qa/seasonal-forecasts.md": "a2a2f67be990d529fb22e143b66485be22ec9cb31fb0070f683ba596a82322a5",
+      "src/components/SeasonalChart.tsx": "8ba6baf5572b1bb107110566e07ff376b0bec6bfc3592d661442513077fc5627",
+      "src/pages/SeasonalForecastPage.css": "4f19a4dd240f9a15897d3418b52494f433cd87843dcb20b81ad3139c7ac39fab"
+    },
+    "validation": "Desktop Chrome, frontend suite, lint and production build"
+  },
+  "seasonal_full_2026_calendar": {
+    "checked": "2026-11-18",
+    "purpose": "Connect adjacent forecast periods and expose the full 2026 calendar in Explorer",
+    "staging": "Read existing retained outputs in place and reused local Chrome preview and dist. No extra data copies or temporary artifacts.",
+    "environment": {
+      "node": "v25.6.1",
+      "python": "3.14.6 (orcacast314)"
+    },
+    "retained_sha256": {
+      "README.md": "fb39fbe617a492c41f2005828959af28a977209eb58d3400a5aa3cc7a3ea8bd2",
+      "docs/qa/seasonal-forecasts.md": "2f3c91854e6de0ca009c5258ad7e0101e95ebce4793ee11453143b1aa706c431",
+      "scripts/check_seasonal_periods.py": "972e620ba8b2ddaffa287cc09e0225e7a9e9e4cf69fb3ad238d4a195d585894d",
+      "scripts/seasonal_activity.py": "9b7d71bc8085abe994c38b1e70657043c3c7b82ed41d29ba435255a4c26209bd",
+      "src/data/seasonal.ts": "8f99226dc419a3854fc35a9581002298becfd0370de68ee755101971bcbb626f",
+      "src/components/SeasonalChart.tsx": "29e61234f06e90c7703abd42d318ab31a5d9b37a0c74fb044537c97232483411",
+      "src/components/SeasonalChart.test.tsx": "75f168ac55c7b1168ed0444787ff2a790063dc67af77784edfdd2575bc4df678",
+      "src/pages/SeasonalForecastPage.tsx": "6422b7f027648458876056c0736a6e7f108fdae180257ef9067bf8066183854e",
+      "src/pages/SeasonalForecastPage.test.tsx": "92f9b1e65571ceac9a5b5e83f23b288bc27952505f2cf19c78733237d14b3316"
+    },
+    "orcacast_sha256": {
+      "notebooks/modeling/models/seasonal-activity/docs/forecast-product.md": "16d27a9f1b02515a39a086b9b65064215381d9bf60d97120ccb700467d0980b4",
+      "outputs/seasonal-activity/comparison-20261118-matched/manifest.json": "c41961c729a773f5a3c96eae2e102219e0b85f263c7aa1f526798fc7a819fda1",
+      "outputs/seasonal-activity/comparison-20261118-known-srkw/manifest.json": "cabd4a4ce4e2940c9fdc3f0da4bf2333ae72cd12efcb3c17f026414b313d90c6",
+      "outputs/seasonal-activity/comparison-20261118-known-transient/manifest.json": "77cfa98aea327cee743bcda2c9b3d094afa4bbaca1084ba841343ce4de5ba06b"
+    },
+    "validation": "Desktop Chrome, 575 frontend tests, 19 seasonal API tests, lint, build, and retained-product readback for all three channels and both windows"
+  },
+  "seasonal_same_date_comparison": {
+    "checked": "2026-11-18",
+    "purpose": "Show forecasts through the archive cutoff on the full-calendar tooltip and table",
+    "staging": "Reused the retained API and local Explorer preview and dist. No temporary files or input copies.",
+    "environment": {
+      "node": "v25.6.1"
+    },
+    "retained_sha256": {
+      "README.md": "ffff1cd3fa123a9b0b5880ba58a9632f4d305eab6eaa8bac4b7947af37ad36b2",
+      "docs/qa/seasonal-forecasts.md": "7d9d919f8836f869ec0597661a7caf5967704c9f30b68b5a657ff53f0ac07ffd",
+      "src/components/SeasonalChart.tsx": "5c967a432774e8557451175e346b69341ea2e24c778f8c02b432dc81da2fe8f7",
+      "src/components/SeasonalChart.test.tsx": "c8077ccd19b490c229002ae601e0ba0580c639893dd7a769f6782772d03f04b2",
+      "src/pages/SeasonalForecastPage.tsx": "91370bc4bc1529ac88ecaae38a87e270b108fdfdcc2ce4f7312fdae9afca5ca3",
+      "src/pages/SeasonalForecastPage.css": "22cec1ca15dd43fc3e81ecc9e39fcf6a86c860e53193843df1909f585ed6a4cb",
+      "src/pages/SeasonalForecastPage.test.tsx": "fb1dc4fe7a2625f7d90445bb0828698040becb6a2186dd80a94da43ffa47ec84"
+    },
+    "validation": "Live desktop Chrome monthly tooltip and table plus yearly table, 575 frontend tests, lint, production build"
+  }
+}

@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   House,
   Sun,
   Moon,
   Boxes,
-  MapPinned,
   Waves,
   Map,
   GitCompareArrows,
@@ -13,22 +12,25 @@ import {
 } from "lucide-react";
 import HomePage from "./pages/HomePage";
 import type { ExplorerPage } from "./pages/HomePage";
-import MapPage from "./pages/MapPage";
-import RelationshipsPage from "./pages/RelationshipsPage";
+const MapPage = lazy(() => import("./pages/MapPage"));
+const RelationshipsPage = lazy(() => import("./pages/RelationshipsPage"));
 import { preloadGeographicMap } from "./data/geographicRenderer";
-import ComingSoonPage from "./pages/ComingSoonPage";
+const ModelsPage = lazy(() => import("./pages/ModelsPage"));
 import { useAppTheme } from "./theme/appTheme";
 import "./theme/FeatureTheme.css";
-import HealthPage from "./pages/HealthPage";
+const HealthPage = lazy(() => import("./pages/HealthPage"));
+import PageBoundary from "./components/PageBoundary";
 type Page = "home" | ExplorerPage;
 function pageFromHash(): Page {
   const hash = window.location.hash.slice(1).split("?")[0];
+  if (hash === "forecasts") return "models";
   if (hash === "viewshed" || hash === "sightings") return "map";
   return ["home", "map", "relationships", "models", "forecasts", "health"].includes(hash)
     ? (hash as Page)
     : "home";
 }
 function normalizeLegacyHash() {
+  if (window.location.hash.slice(1).split("?")[0] === "forecasts") window.history.replaceState(null, "", "#models?view=forecasts");
   if (window.location.hash === "#viewshed") window.history.replaceState(null, "", "#map?layer=viewshed");
   else if (window.location.hash.slice(1).split("?")[0] === "sightings") window.history.replaceState(null, "", "#map");
 }
@@ -54,14 +56,8 @@ const pages = [
   {
     id: "models" as const,
     name: "Models",
-    description: "Marine models · coming soon",
+    description: "Explore imputation and seasonal forecasts",
     icon: Boxes,
-  },
-  {
-    id: "forecasts" as const,
-    name: "Forecasts",
-    description: "Model results on the map · coming soon",
-    icon: MapPinned,
   },
   {
     id: "health" as const,
@@ -71,13 +67,13 @@ const pages = [
   },
 ];
 export default function App() {
-  useEffect(preloadGeographicMap, []);
   const [theme, setTheme] = useAppTheme();
   useEffect(() => {
     document.documentElement.dataset.appTheme = theme;
     return () => { delete document.documentElement.dataset.appTheme; };
   }, [theme]);
   const [page, setPage] = useState<Page>(pageFromHash);
+  useEffect(() => { if (page === "map") preloadGeographicMap(); }, [page]);
   const [open, setOpen] = useState(false);
   const navigationRoot = useRef<HTMLDivElement>(null);
   const navigationTrigger = useRef<HTMLButtonElement>(null);
@@ -216,16 +212,19 @@ export default function App() {
           {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
         </button>
       </header>}
+      <PageBoundary key={page}><Suspense fallback={<main className="panel" role="status">Loading page…</main>}>
       {page === "home" ? (
         <HomePage onNavigate={navigate} />
       ) : page === "map" ? (
         <MapPage key={mapEntry ?? "features"} headerHost={mapHeaderHost} initialDomain={mapEntry} />
       ) : page === "relationships" ? (
         <RelationshipsPage headerHost={mapHeaderHost} />
-      ) : page === "models" || page === "forecasts" ? (
-        <ComingSoonPage page={page} />      ) : (
+      ) : page === "models" ? (
+        <ModelsPage />
+      ) : (
         <HealthPage />
       )}
+      </Suspense></PageBoundary>
     </div>
   );
 }

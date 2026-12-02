@@ -1,0 +1,19 @@
+.models-workspace{--models-panel:#fffffc;--models-ink:#243c46;--models-muted:#63777d;--models-line:#c8d7d4;--models-tab:#dbe6e3;--models-rail:54px;position:relative;padding-right:var(--models-rail);color:var(--models-ink);background:#e8efed;min-height:calc(100dvh - 76px)}
+[data-app-theme=dark] .models-workspace{--models-panel:#1c2e34;--models-ink:#e1ecec;--models-muted:#a5b9bd;--models-line:#3d535b;--models-tab:#243e46;background:#14282e}
+.models-folder-content{position:relative;border-right:1px solid var(--models-line);min-height:inherit}
+.models-folder-tabs{position:absolute;z-index:5;right:0;top:24px;width:calc(var(--models-rail) + 1px);display:flex;flex-direction:column;gap:9px}
+.models-folder-tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;min-height:145px;padding:17px 8px;box-sizing:border-box;border:1px solid var(--models-line);border-radius:0 13px 13px 0;background:var(--models-tab);color:var(--models-muted);text-decoration:none;box-shadow:3px 3px 8px #16323c08;transition:background .15s,color .15s}
+.models-folder-tabs span{writing-mode:vertical-rl;font-size:12px;font-weight:600;letter-spacing:.04em}
+.models-folder-tabs a:hover{background:var(--models-panel);color:var(--models-ink)}
+.models-folder-tabs a[aria-current=page]{background:var(--models-panel);color:var(--models-ink);border-left-color:var(--models-panel);box-shadow:4px 3px 12px #16323c12}
+.models-folder-tabs a[aria-current=page]::after{content:'';position:absolute;right:7px;top:20px;bottom:20px;width:3px;border-radius:3px;background:#17798a}
+.models-folder-tabs a:focus-visible{outline:3px solid #17798a;outline-offset:-4px}
+.models-workspace .imputation-page,.models-workspace .seasonal-workspace{height:calc(100dvh - 76px)}
+.models-loading{padding:35px}
+@media(max-width:760px){.models-workspace{--models-rail:42px}.models-folder-tabs{position:fixed;top:90px}.models-folder-tabs a{min-height:132px;padding:14px 6px;border-radius:0 10px 10px 0}.models-folder-tabs a[aria-current=page]::after{right:4px;width:2px}.models-folder-tabs span{font-size:11px}.models-workspace .seasonal-workspace{height:auto}}
+@media(max-width:600px){.models-workspace .imputation-page{height:auto}}
+@media(max-width:760px) and (max-height:560px){
+  .models-folder-tabs { max-height: calc(100dvh - 90px); overflow-y: auto; scrollbar-width: none; }
+  .models-folder-tabs a { flex: none; }
+}
+@media(prefers-reduced-motion:reduce){.models-folder-tabs a{transition:none}}

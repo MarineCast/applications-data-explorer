@@ -31,13 +31,13 @@ export function decodeRiverInfluence(payload:unknown,snapshot:string):RiverInflu
  }
  return d;
 }
-export async function loadRiverInfluence():Promise<RiverInfluenceData|undefined>{
- const response=await fetch("/local-data/river-influence/catalog.json",{cache:"no-store"});
+export async function loadRiverInfluence(signal?: AbortSignal):Promise<RiverInfluenceData|undefined>{
+ const response=await fetch("/local-data/river-influence/catalog.json",{cache:"no-store",signal});
  if(response.status===404)return undefined;
  if(!response.ok){const detail=await response.json() as {error?:string};throw new Error(detail.error??"River influence unavailable");}
  const c=await response.json() as InfluenceCatalog;
  if(c.version!==1||!hash(c.snapshot)||!hash(c.source_sha256)||!hash(c.data?.sha256)||c.data.url!==`/local-data/river-influence/${c.snapshot}.json`)return bad();
- const asset=await fetch(c.data.url);if(!asset.ok)return bad();const bytes=await asset.arrayBuffer();
+ const asset=await fetch(c.data.url, {signal});if(!asset.ok)return bad();const bytes=await asset.arrayBuffer();
  const sum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),n=>n.toString(16).padStart(2,"0")).join("");if(sum!==c.data.sha256)return bad();
  return {...decodeRiverInfluence(JSON.parse(new TextDecoder().decode(bytes)),c.snapshot),sourceSha256:c.source_sha256};
 }

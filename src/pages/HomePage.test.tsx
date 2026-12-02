@@ -17,34 +17,32 @@ describe("home entry and navigation", () => {
     for (const [label, hash, visible] of [
       ["Features", "map", "Features"],
       ["Relationships", "relationships", "Relationships"],
-      ["Models", "models", "Models"],
-      ["Forecasts", "forecasts", "Forecasts"],
+      ["Models", "models", "Ecotype imputation"],
     ]) {
       expect(screen.queryByRole("button", { name: "Page navigation" })).not.toBeInTheDocument();
       await user.click(within(screen.getByRole("navigation", { name: "Atlas destinations" })).getByRole("button", { name: label }));
       expect(screen.getByRole("button", { name: "Page navigation" })).toBeInTheDocument();
       expect(screen.getByRole("banner")).toHaveTextContent("Data Atlas");
       expect(window.location.hash).toBe(`#${hash}`);
-      expect(screen.getByRole("heading", { name: visible })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { name: visible })).toBeInTheDocument();
       await user.click(screen.getByRole("link", { name: "MarineCast home" }));
       expect(screen.getByRole("main", { name: "MarineCast home" })).toBeInTheDocument();
     }
   });
 
-  it("opens all four main-view cards and restores Models from its URL", async () => {
+  it("opens all main-view cards and restores Models from its URL", async () => {
     const user = userEvent.setup();
     render(<App />);
-    for (const [label, hash] of [["Features", "map"], ["Relationships", "relationships"], ["Models", "models"], ["Forecasts", "forecasts"]]) {
+    for (const [label, hash] of [["Features", "map"], ["Relationships", "relationships"], ["Models", "models"]]) {
       const cards = screen.getByRole("navigation", { name: "Explore MarineCast" });
       await user.click(within(cards).getByRole("link", { name: new RegExp(`^${label}`) }));
       expect(window.location.hash).toBe(`#${hash}`);
-      expect(screen.getByRole("heading", { name: label })).toBeInTheDocument();
-      if (hash === "models") expect(screen.getByText("Coming soon")).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { name: hash === "models" ? "Ecotype imputation" : label })).toBeInTheDocument();
       await user.click(screen.getByRole("link", { name: "MarineCast home" }));
     }
     window.history.replaceState(null, "", "/#models");
     fireEvent.popState(window);
-    expect(screen.getByRole("heading", { name: "Models" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ecotype imputation" })).toBeInTheDocument();
   });
 
   it("restores the home route on a history event", async () => {
@@ -61,12 +59,12 @@ describe("home entry and navigation", () => {
 describe("field atlas controls", () => {
   it("places destinations in the coastal sidebar", () => {
     render(<App />);
-    expect(within(screen.getByRole("navigation", { name: "Explore MarineCast" })).getAllByRole("link")).toHaveLength(4);
-    expect(screen.getByRole("button", { name: /^Forecasts/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Explore MarineCast" })).getAllByRole("link")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /^Forecasts/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Data Atlas/ })).not.toBeInTheDocument();
     const destinations = screen.getByRole("navigation", { name: "Atlas destinations" });
     expect(within(destinations).getAllByRole("button").map(button => button.textContent)).toEqual([
-      "Features", "Relationships", "Models", "Forecasts",
+      "Features", "Relationships", "Models",
     ]);
     expect(within(destinations).queryByRole("button", { name: /Sightings/ })).not.toBeInTheDocument();
 

@@ -1,0 +1,71 @@
+{
+  "owner": "Explorer seasonal activity integration",
+  "checked": "2026-11-17",
+  "source_root": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/seasonal-activity/comparison-20261117",
+  "source_handling": "Referenced in place; no dataset copy or source mutation",
+  "artifacts": [
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-forecast-preview.jpg",
+      "purpose": "retained QA evidence",
+      "bytes": 84375,
+      "sha256": "02b721431014b7b57cd12c5836c000a27a5e922d432a0e260dbd48f1029a493f",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/seasonal-roundtrip.json",
+      "purpose": "retained QA evidence",
+      "bytes": 480,
+      "sha256": "d98736ea5ba76e22cd0ea09425d52c35d901729747bec89c1027e39a0134bbb7",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/seasonal_activity.py",
+      "purpose": "implementation replay identity",
+      "bytes": 17389,
+      "sha256": "ee7186b460eefa2966fdf9dc364de63f9e060cf32da1e0f536daff5b80585819",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/SeasonalForecastPage.tsx",
+      "purpose": "implementation replay identity",
+      "bytes": 11309,
+      "sha256": "11c573ab51816e11b686578317940fb71ae3dbfd0a35b868b0673f2425ea1300",
+      "cleanup": "retain"
+    },
+    {
+      "path": "/private/tmp/seasonal-explorer-vitest.log",
+      "purpose": "bounded validation log",
+      "bytes": 13682,
+      "cleanup": "retained; deletion not performed"
+    },
+    {
+      "path": "/private/tmp/seasonal-explorer-python.log",
+      "purpose": "bounded validation log",
+      "bytes": 8431,
+      "cleanup": "retained; deletion not performed"
+    },
+    {
+      "path": "/private/tmp/seasonal-explorer-build.log",
+      "purpose": "bounded validation log",
+      "bytes": 3445,
+      "cleanup": "retained; deletion not performed"
+    }
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:5177/#forecasts",
+    "backend_port": 8017,
+    "status": "left running for user"
+  },
+  "build": {
+    "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+    "purpose": "reused configured production build destination",
+    "expected_bytes": 9300000,
+    "cleanup": "retained; no duplicate preview builds"
+  },
+  "versions": {
+    "explorer_base_revision": "c233fb0e3b40d53417ec5231d7b58710ec47cae5",
+    "node": "v25.6.1",
+    "python": "3.14 environment orcacast314"
+  },
+  "limitations": "Base revision plus uncommitted implementation; checksums identify core edited files. Retained roundtrip receipt binds producer hashes."
+}

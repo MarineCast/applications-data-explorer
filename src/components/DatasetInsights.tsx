@@ -52,9 +52,9 @@ function DistributionHistogram({ bins, name, unit, format, color }: {
   </svg>;
 }
 
-export default function DatasetInsights({ open, onOpenChange, dataset, cell, selectedContent, overviewContent, overviewNote, temporalContent, comparison, focusSelection = false, persistentTrigger = false, onSourceDetails, selectionToken, selectionName="cell", temporalLabel="Time history" }: {
+export default function DatasetInsights({ open, onOpenChange, dataset, cell, selectedContent, selectionStatus, overviewContent, overviewNote, temporalContent, comparison, focusSelection = false, persistentTrigger = false, onSourceDetails, selectionToken, selectionName="cell", temporalLabel="Time history" }: {
   open: boolean; onOpenChange: (open: boolean) => void; dataset: InsightDataset;
-  cell?: InsightCell; selectedContent?: ReactNode; overviewContent?:ReactNode;
+  cell?: InsightCell; selectedContent?: ReactNode; selectionStatus?: ReactNode; overviewContent?:ReactNode;
   overviewNote?: ReactNode;
   temporalContent?: ReactNode;
   temporalLabel?: string;
@@ -130,6 +130,7 @@ export default function DatasetInsights({ open, onOpenChange, dataset, cell, sel
       <div className="insights-body" role="region" aria-label="Insights content" tabIndex={0}>
         {comparison ? <>{viewTabs}<div id={`${id}-overview`} role="tabpanel" aria-label="Overview" hidden={view !== "overview"}><CompareInsights comparison={comparison} showSelection={false} />{temporalContent}</div>
           <section id={`${id}-cell`} role="tabpanel" aria-label={`Insights selected ${selectionName}`} hidden={view !== "cell"}>
+            {selectionStatus}
             {selectedContent ?? <ComparisonSelected comparison={comparison} embedded/>}
             {(comparison.cell || cell) && onSourceDetails && <button className="insights-source-button" onClick={onSourceDetails}>Source &amp; quality</button>}
           </section></> : <>
@@ -170,6 +171,7 @@ export default function DatasetInsights({ open, onOpenChange, dataset, cell, sel
         </div>
         <section id={`${id}-cell`} role={focusSelection ? "tabpanel" : undefined} hidden={focusSelection && view !== "cell"} className="insights-section insights-selected" aria-label={`Insights selected ${selectionName}`}>
           {!focusSelection&&<h3>Selected {selectionName === "record" ? "Record" : "Cell"}</h3>}
+          {selectionStatus}
           {selectedContent ?? (cell ? <><dl className="insights-cell-details">
             <div className="insight-primary-value"><dt>Value</dt><dd>{cell.value === null ? "Unavailable" : typeof cell.value === "number" && !dataset.categorical ? dataset.formatValue?.(cell.value) ?? `${String(cell.value)}${dataset.unit ? ` ${dataset.unit}` : ""}` : String(cell.value)}</dd></div>
             <div><dt>H3 index</dt><dd><code>{cell.id}</code></dd></div>

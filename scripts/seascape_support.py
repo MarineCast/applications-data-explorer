@@ -2,7 +2,9 @@
 import hashlib
 import json
 import copy
+from collections import OrderedDict
 from pathlib import Path
+from threading import Lock
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -18,8 +20,52 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+# A digest can stand in for decoding the same embedded receipt again. Never
+# cache the outcome of an external audit check.
+_BINDING_FILE_LIMIT = 16 * 1024 * 1024
+_binding_cache = OrderedDict()
+_binding_lock = Lock()
+
+
 def audit_binding(path):
-    raw = (pq.read_schema(path).metadata or {}).get(KEY)
+    path = Path(path)
+    if path.stat().st_size > _BINDING_FILE_LIMIT:
+        return review_binding(pq.read_schema(path))
+    return public_file_binding(path)[1]
+
+
+def public_file_binding(path):
+    """Bind the whole public file and its embedded receipt from one open file."""
+    with path.open('rb') as source:
+        size = source.seek(0, 2)
+        source.seek(0)
+        if size > _BINDING_FILE_LIMIT:
+            checksum = hashlib.file_digest(source, 'sha256').hexdigest()
+            source.seek(0)
+            return checksum, review_binding(pq.read_schema(source))
+        data = source.read(size + 1)
+    if len(data) != size:
+        raise ValueError('Seascape file changed during footer inspection')
+    checksum = hashlib.sha256(data).hexdigest()
+    with _binding_lock:
+        if checksum in _binding_cache:
+            _binding_cache.move_to_end(checksum)
+            return checksum, _parse_binding(_binding_cache[checksum])
+    raw = (pq.read_schema(pa.BufferReader(data)).metadata or {}).get(KEY)
+    binding = _parse_binding(raw)
+    if raw is None or len(raw) <= 64 * 1024:
+        with _binding_lock:
+            _binding_cache[checksum] = raw
+            if len(_binding_cache) > 64:
+                _binding_cache.popitem(last=False)
+    return checksum, binding
+
+
+def review_binding(schema):
+    return _parse_binding((schema.metadata or {}).get(KEY))
+
+
+def _parse_binding(raw):
     if raw is None:
         return None
     binding = json.loads(raw)
@@ -32,9 +78,12 @@ def audit_binding(path):
 
 
 def audit_bindings(paths):
+    return verify_audits(audit_binding(path) for path in paths)
+
+
+def verify_audits(bindings):
     result = {}
-    for path in paths:
-        binding = audit_binding(path)
+    for binding in bindings:
         if binding:
             audit = Path(binding['audit_path'])
             if digest(audit) != binding['audit_sha256']:
@@ -43,14 +92,23 @@ def audit_bindings(paths):
     return result
 
 
+def _read_file(path):
+    # Preserve dataset partition columns for releases under Hive-style directories.
+    path = Path(path)
+    if path.is_dir() or any('=' in part for part in path.parent.parts):
+        return pq.read_table(path)
+    with pq.ParquetFile(path) as source:
+        return source.read()
+
+
 def read_table(path, *, area):
     """Validate compact values, then attach audited qualifiers for the inspector.
 
     Public filled areas/0-or-1 flags stay public values. Source-null areas remain
     recoverable in the bound audit and never substitute for the delivered values.
     """
-    public = pq.read_table(path)
-    binding = audit_binding(path)
+    public = _read_file(path)
+    binding = review_binding(public.schema)
     if binding is None:
         return public
     if binding['area'] != area or 'date' in public.column_names:
@@ -58,7 +116,7 @@ def read_table(path, *, area):
     audit = Path(binding['audit_path'])
     if digest(audit) != binding['audit_sha256']:
         raise ValueError('Seascape audit checksum mismatch')
-    native = pq.read_table(audit)
+    native = _read_file(audit)
     if native.num_rows != binding['native_rows'] or native.num_columns != binding['native_columns']:
         raise ValueError('Seascape audit shape mismatch')
     field = f'{area.upper()}_EXTENT_ALL_TIME_M2'

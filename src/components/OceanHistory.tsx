@@ -28,7 +28,7 @@ export default function OceanHistory({catalog,field,day,cell,onDate}:{catalog:Se
   const rows=state.rows!;const values=rows.flatMap(r=>r.value===null?[]:[r.value]);
   const lo=field.signed?-Math.max(...values.map(Math.abs),0):Math.min(...values,0);const hi=field.signed?-lo:Math.max(...values,0);
   const x=(i:number)=>40+i*480/Math.max(1,rows.length-1);const y=(v:number)=>150-(v-lo)*125/Math.max(hi-lo,0.001);
-  return <section aria-label="Ocean Conditions cell history"><p>{field.name} · {field.unit} · {field.seasonalContext?"seasonal regional context; not daily or local observations":"native daily values"}. At most 31 {field.seasonalContext?"periods":"dates"}; nulls remain gaps.</p>
+  return <section aria-label="Ocean Conditions cell history"><p>{field.name} · {field.unit} · {field.seasonalContext?"seasonal regional context; not daily or local observations":field.sourceTemporalSupport ?? "native daily values"}. At most 31 {field.seasonalContext?"periods":"dates"}; nulls remain gaps.</p>
     {values.length>0&&<svg style={{width:"100%",maxHeight:260}} viewBox="0 0 560 190" role="img" aria-label={`${field.name} selected-cell history`}>
       <text x="2" y="23">{hi.toPrecision(3)}</text><text x="2" y="151">{lo.toPrecision(3)}</text>
       {field.signed&&<line x1="40" x2="520" y1={y(0)} y2={y(0)} stroke="#a9bac2"/>}

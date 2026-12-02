@@ -1,9 +1,11 @@
 """Reviewed public values and independently bound source qualifiers."""
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import h3
 import pyarrow as pa
@@ -100,6 +102,69 @@ class ReviewedSeascape(unittest.TestCase):
                     pq.write_table(public, path)
                 with self.assertRaises((ValueError, FileNotFoundError)):
                     read_table(path, area=area)
+
+    def test_embedded_receipt_reuse_requires_identical_public_bytes(self):
+        from seascape_support import public_file_binding
+        with tempfile.TemporaryDirectory() as directory:
+            path, audit = self.fixture(Path(directory))
+            saved = path.stat()
+            with patch('seascape_support.pq.read_schema', wraps=pq.read_schema) as decode:
+                first, binding = public_file_binding(path)
+                self.assertEqual(first, hashlib.sha256(path.read_bytes()).hexdigest())
+                self.assertEqual(public_file_binding(path), (first, binding))
+                self.assertEqual(decode.call_count, 1)
+                table = pq.read_table(path)
+                changed = dict(binding, audit_path=str(audit.with_name('other.parquet')))
+                pq.write_table(table.replace_schema_metadata({KEY: json.dumps(changed).encode()}), path)
+                self.assertEqual(path.stat().st_size, saved.st_size)
+                os.utime(path, ns=(saved.st_atime_ns, saved.st_mtime_ns))
+                second, replacement = public_file_binding(path)
+                self.assertNotEqual(first, second)
+                self.assertEqual(replacement, changed)
+                self.assertEqual(decode.call_count, 2)
+            with patch('seascape_support._BINDING_FILE_LIMIT', 1):
+                self.assertEqual(public_file_binding(path), (second, changed))
+                with self.assertRaises(FileNotFoundError):
+                    audit_bindings([path])
+
+    def test_catalog_rechecks_public_audit_and_catalog_bytes_after_reading_rows(self):
+        from prepare_flat_map import prepare_flat
+        for target in ('public', 'audit', 'catalog'):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                path, audit = self.fixture(root)
+                source = root / 'Seascape'
+                source.mkdir()
+                public = path.rename(source / path.name)
+                catalog = source / 'catalog.json'
+                catalog.write_text(json.dumps({'seagrass': {
+                    'last_updated_utc': '2026-11-25', 'static': {'6': public.name}}}))
+                changed = {'public': public, 'audit': audit, 'catalog': catalog}[target]
+
+                def replace_after_read(path, *, area):
+                    table = read_table(path, area=area)
+                    saved = changed.stat()
+                    body = bytearray(changed.read_bytes())
+                    if target == 'catalog':
+                        body[body.index(b'2026')] = ord('1')
+                    else:
+                        body[8] ^= 1  # Changes body bytes while preserving the Parquet footer.
+                    changed.write_bytes(body)
+                    os.utime(changed, ns=(saved.st_atime_ns, saved.st_mtime_ns))
+                    return table
+
+                with patch('prepare_flat_map.read_table', side_effect=replace_after_read):
+                    with self.assertRaisesRegex(ValueError, 'checksum'):
+                        prepare_flat(source, None, root / 'encoding')
+                self.assertFalse((root / 'encoding/catalog.json').exists())
+
+    def test_single_file_read_preserves_hive_partition_columns(self):
+        with tempfile.TemporaryDirectory() as directory:
+            partition = Path(directory) / 'year=2021'
+            partition.mkdir()
+            path = partition / 'plain.parquet'
+            pq.write_table(pa.table({'value': [0, None]}), path)
+            self.assertTrue(read_table(str(path), area='fixture').equals(pq.read_table(path)))
 
     def test_external_audit_is_watched_and_missing_support_invalidates_cache(self):
         from local_data import Sources

@@ -1,0 +1,13 @@
+{
+  "run": "comparison-20261117",
+  "checked": "2026-11-17",
+  "source_rows": 64872,
+  "api_rows_checked": 4320,
+  "exact_numeric_or_null_checks": 19584,
+  "catalog_seconds": 0.01331254094839096,
+  "elapsed_seconds": 1.597230999963358,
+  "max_selected_response_bytes": 89517,
+  "manifest_sha256": "96b7fbccf03c873d3b79118dbb3a132aa5f819f6ed35428737f0c0c34f2ec1aa",
+  "predictions_sha256": "99f05bd3d2dc7e09943da405536611e965b91abb8292c231ff201e7b7578adff",
+  "status": "passed"
+}

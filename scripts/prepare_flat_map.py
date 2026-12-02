@@ -7,11 +7,32 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import pyarrow as pa
 import pyarrow.compute as pc
+import pyarrow.dataset as ds
 import pyarrow.parquet as pq
 
 from prepare_seascape import digest
-from seascape_support import audit_bindings, read_table
+from seascape_support import public_file_binding, read_table, verify_audits
+
+DYNAMIC_SCAN_BYTES = 128 * 1024 * 1024
+
+
+def bounded_dynamic_table(path, schema):
+    """Reuse a small native history during validation, retaining dictionary buffers.
+
+    Stop retaining batches at the byte budget. Larger histories use the same
+    dataset scanner with native slice filters instead. No values are sampled.
+    """
+    strings = [field.name for field in schema if pa.types.is_string(field.type) or pa.types.is_large_string(field.type)]
+    batches, retained = [], 0
+    with pq.ParquetFile(path, read_dictionary=strings) as source:
+        for batch in source.iter_batches(batch_size=131_072):
+            retained += batch.nbytes
+            if retained > DYNAMIC_SCAN_BYTES:
+                return None
+            batches.append(batch)
+    return pa.Table.from_batches(batches) if batches else None
 
 
 def measurement_metadata(context, entry):
@@ -26,18 +47,29 @@ def measurement_metadata(context, entry):
     return {'unit': entry.get('unit') or 'Units unavailable'}
 
 
-def prepare_flat(seascape, governance, output, human=None):
-    from prepare_map import Exporter, verify_files
-
-    seascape, output = seascape.resolve(), output.resolve()
-    inputs = json.loads((seascape / 'catalog.json').read_text())
-    files = {'catalog.json': {'sha256': digest(seascape / 'catalog.json')}}
+def flat_sources(seascape, expected_files=None):
+    catalog = (seascape / 'catalog.json').resolve()
+    if not catalog.is_relative_to(seascape):
+        raise ValueError('Flat Seascape catalog outside the delivery')
+    body = catalog.read_bytes()
+    files = {'catalog.json': {'sha256': hashlib.sha256(body).hexdigest()}}
+    if expected_files is not None and files['catalog.json'] != expected_files['catalog.json']:
+        raise ValueError('Source checksum mismatch: catalog.json')
+    inputs = json.loads(body)
+    receipts = []
     for area, record in inputs.items():
         for kind in ('static', 'dynamic'):
             for resolution, name in record.get(kind, {}).items():
                 if name != f'{area}-r{resolution}-{kind}.parquet' or Path(name).name != name:
                     raise ValueError('Invalid flat catalog path')
-                files[name] = {'sha256': digest(seascape / name)}
+                path = (seascape / name).resolve()
+                if not path.is_relative_to(seascape):
+                    raise ValueError('Flat Seascape product outside the delivery')
+                checksum, receipt = public_file_binding(path)
+                files[name] = {'sha256': checksum}
+                if expected_files is not None and files[name] != expected_files[name]:
+                    raise ValueError(f'Source checksum mismatch: {name}')
+                receipts.append(receipt)
     # Human review notes are not scientific products or source bindings. Keep the
     # catalog roster strict for all other files, including unlisted data/metadata.
     actual = {path.name for path in seascape.iterdir()
@@ -45,11 +77,21 @@ def prepare_flat(seascape, governance, output, human=None):
     unexpected = actual - set(files)
     if unexpected:
         raise ValueError('Unexpected files in flat Seascape output: ' + ', '.join(sorted(unexpected)))
+    return inputs, files, verify_audits(receipts)
+
+
+def prepare_flat(seascape, governance, output, human=None, *, exporter_factory=None):
+    from prepare_map import Exporter
+
+    seascape, output = seascape.resolve(), output.resolve()
+    inputs, files, audits = flat_sources(seascape)
     source_bindings = {'seascape': files, 'exporter': digest(Path(__file__)), 'helpers': digest(Path(__file__).with_name('prepare_map.py'))}
+    if exporter_factory is not None:
+        import inspect
+        source_bindings['selected_encoder'] = digest(Path(inspect.getfile(exporter_factory)))
     source_bindings['biogenic_reader'] = digest(Path(__file__).with_name('biogenic_input.py'))
     source_bindings['seascape_support'] = digest(Path(__file__).with_name('seascape_support.py'))
     source_bindings['seascape_core_contract'] = digest(Path(__file__).with_name('seascape_core.json'))
-    audits = audit_bindings([seascape / name for name in files if name.endswith('.parquet')])
     source_bindings['seascape_audits'] = audits
     if governance is not None:
         from governance_input import bindings
@@ -76,7 +118,7 @@ def prepare_flat(seascape, governance, output, human=None):
                    'seascape': {'name': 'Seascape', 'release': 'current', 'status': 'current area Parquets', 'publishedAt': updated,
                                 'manifestSha256': files['catalog.json']['sha256'], 'limitations': limits}}, 'unavailableProducts': []}
     try:
-        exporter = Exporter(staging, snapshot_id)
+        exporter = (exporter_factory or Exporter)(staging, snapshot_id)
         for area, record in sorted(inputs.items()):
             for kind in ('static', 'dynamic'):
                 for resolution, name in sorted(record.get(kind, {}).items(), key=lambda item: int(item[0])):
@@ -84,16 +126,23 @@ def prepare_flat(seascape, governance, output, human=None):
                     path = seascape / name
                     full_table = read_table(path, area=area) if kind == 'static' else None
                     schema = full_table.schema if full_table is not None else pq.read_schema(path)
+                    history = bounded_dynamic_table(path, schema) if kind == 'dynamic' else None
+                    scanner = ds.dataset(path, format='parquet') if kind == 'dynamic' and history is None else None
                     context = json.loads((schema.metadata or {}).get(b'seascape_domain', b'{}'))
-                    identities = full_table if full_table is not None else pq.read_table(path, columns=['H3_RESOLUTION'])
+                    identities = full_table if full_table is not None else history if history is not None else scanner.to_table(columns=['H3_RESOLUTION'])
                     actual = pc.unique(identities['H3_RESOLUTION']).to_pylist()
                     if actual != [res]:
                         raise ValueError('Filename and native H3 resolution disagree')
-                    dates = sorted(pc.unique(pq.read_table(path, columns=['date'])['date']).to_pylist()) if kind == 'dynamic' else [None]
+                    dates = sorted(pc.unique((history if history is not None else scanner.to_table(columns=['date']))['date']).to_pylist()) if kind == 'dynamic' else [None]
                     product_id = f'seascape-{area}-{kind}-r{res}'
                     slices, combined_features = {}, {}
                     for value in dates:
-                        table = pq.read_table(path, filters=[('date', '=', value), ('H3_RESOLUTION', '=', res)]) if value is not None else full_table
+                        if value is None:
+                            table = full_table
+                        elif history is not None:
+                            table = history.filter(pc.equal(history['date'], value)).cast(schema)
+                        else:
+                            table = scanner.to_table(filter=(ds.field('date') == value) & (ds.field('H3_RESOLUTION') == res))
                         if not table.num_rows:
                             continue
                         if value is not None:
@@ -134,9 +183,11 @@ def prepare_flat(seascape, governance, output, human=None):
         if human is not None:
             from human_input import append_human
             append_human(exporter, catalog, human)
-        verify_files(seascape, files)
-        if audit_bindings([seascape / name for name in files if name.endswith('.parquet')]) != audits:
+        _, _, final_audits = flat_sources(seascape, expected_files=files)
+        if final_audits != audits:
             raise ValueError('Seascape audit bindings changed during encoding')
+        if exporter_factory is not None:
+            return catalog, exporter
         (staging / 'catalog.json').write_text(json.dumps(catalog, allow_nan=False, separators=(',', ':')))
         (staging / 'validation.json').write_text(json.dumps({'source_bindings': source_bindings, 'tables': exporter.report, 'status': 'every_exported_value_read_back_exactly'}, indent=2))
         (staging / 'consumption-guide.txt').write_text(limits)

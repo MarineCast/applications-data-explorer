@@ -15,14 +15,14 @@ describe("frontend interactions", () => {
     await user.hover(trigger);
     const menu = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(menu).getAllByRole("button").map(button => button.querySelector("strong")?.textContent)).toEqual([
-      "Home", "Features", "Relationships", "Models", "Forecasts", "Data Health",
+      "Home", "Features", "Relationships", "Models", "Data Health",
     ]);
     const relationship = within(menu).getByRole("button", { name: /Relationships/ });
     await user.hover(relationship);
     expect(menu).toBeVisible();
     await user.click(relationship);
     expect(window.location.hash).toBe("#relationships");
-    expect(screen.getByRole("heading", { name: "Relationships" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Relationships" })).toBeVisible();
     expect(screen.queryByRole("navigation", { name: "Main navigation" })).not.toBeInTheDocument();
     await user.hover(trigger);
     await user.unhover(trigger);
@@ -35,7 +35,7 @@ describe("frontend interactions", () => {
     const trigger = screen.getByRole("button", { name: "Page navigation" });
     await user.pointer([{ keys: "[TouchA>]", target: trigger }, { keys: "[/TouchA]", target: trigger }]);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await user.click(screen.getByRole("heading", { name: "Data Health" }));
+    await user.click(await screen.findByRole("heading", { name: "Data Health" }));
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     trigger.focus();
     await user.keyboard("{ArrowDown}");
@@ -47,37 +47,37 @@ describe("frontend interactions", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     await user.tab();
     expect(screen.getByRole("link", { name: "MarineCast home" })).toHaveFocus();
-    for (let i = 0; i < 7; i++) await user.tab();
+    for (let i = 0; i < 6; i++) await user.tab();
     expect(screen.queryByRole("navigation", { name: "Main navigation" })).not.toBeInTheDocument();
   });
-  it.each(["models", "forecasts"])("shows %s as coming soon", (page) => {
+  it.each(["forecasts"])("opens %s seasonal research view", async (page) => {
     window.history.replaceState(null, "", `/#${page}`);
     render(<App />);
-    expect(screen.getByText("Coming soon")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Explore Features" })).toHaveAttribute("href", "#map");
+    expect(await screen.findByRole("heading", {name:"Seasonal reporting activity"})).toBeVisible();
+    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("X feature")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Legend" })).not.toBeInTheDocument();
   });
-  it.each(["#sightings", "#sightings?species=orca"])("opens legacy %s links in Features", (hash) => {
+  it.each(["#sightings", "#sightings?species=orca"])("opens legacy %s links in Features", async (hash) => {
     window.history.replaceState(null, "", `/${hash}`);
     render(<App />);
     expect(window.location.hash).toBe("#map");
-    expect(screen.getByRole("heading", { name: "Features" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Features" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Sightings" })).not.toBeInTheDocument();
   });
-  it.each(["hashchange", "popstate"])("redirects legacy Sightings navigation on %s", (event) => {
+  it.each(["hashchange", "popstate"])("redirects legacy Sightings navigation on %s", async (event) => {
     window.history.replaceState(null, "", "/#health");
     render(<App />);
     window.history.replaceState(null, "", "/#sightings");
     fireEvent(window, new Event(event));
     expect(window.location.hash).toBe("#map");
-    expect(screen.getByRole("heading", { name: "Features" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Features" })).toBeInTheDocument();
   });
   it("supports health empty/error/retry and release comparison", async () => {
     window.history.replaceState(null, "", "/#health");
     render(<App />);
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Legend" }));
+    await user.click(await screen.findByRole("button", { name: "Legend" }));
     expect(screen.getByRole("dialog", { name: "Health legend key" })).toHaveTextContent("Missing ≠ observed zero");
     await user.keyboard("{Escape}");
     await user.selectOptions(screen.getByLabelText("Demo state"), "empty");

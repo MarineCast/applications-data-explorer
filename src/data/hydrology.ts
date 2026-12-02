@@ -81,12 +81,12 @@ export function decodeHydrology(payload:unknown,catalog:HydrologyCatalog):Hydrol
  }
  return {stationTemperature:decodeStationTemperature(payload.stationTemperature),stationTemperatureUnavailable:typeof payload.stationTemperatureUnavailable==="string"?payload.stationTemperatureUnavailable:undefined,catalog,dates,grid,rivers,metrics:payload.metrics as HydrologyMetric[],causal:causal?causal as unknown as HydrologyCausal:undefined,causalUnavailable:payload.causalUnavailable as string|undefined};
 }
-export async function loadHydrologyData():Promise<HydrologyData|undefined>{
- const response=await fetch("/local-data/hydrology/catalog.json",{cache:"no-store"});
+export async function loadHydrologyData(signal?: AbortSignal):Promise<HydrologyData|undefined>{
+ const response=await fetch("/local-data/hydrology/catalog.json",{cache:"no-store",signal});
   if (response.status >= 500) { const detail = await response.json() as {error?: string}; throw new Error(detail.error || "Current Hydrology files could not be read."); }if(!response.ok||!response.headers.get("content-type")?.includes("json"))return undefined;
  const catalog=await response.json() as HydrologyCatalog;
  if(!sha(catalog.snapshot)||catalog.data?.url!==`/local-data/hydrology/${catalog.snapshot}.json`||!sha(catalog.data.sha256))return fail("asset binding");
- const asset=await fetch(catalog.data.url);if(!asset.ok)return fail("asset unavailable");const bytes=await asset.arrayBuffer();
+ const asset=await fetch(catalog.data.url, {signal});if(!asset.ok)return fail("asset unavailable");const bytes=await asset.arrayBuffer();
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),n=>n.toString(16).padStart(2,"0")).join("");if(hash!==catalog.data.sha256)return fail("asset checksum");
  return decodeHydrology(JSON.parse(new TextDecoder().decode(bytes)),catalog);
 }

@@ -189,3 +189,5 @@
   .coastal-card-visual,.coastal-card-action,.coastal-destination-card::before { transition:none; }
   ::view-transition-group(features-portal) { animation-duration:0s; }
 }
+
+@media(min-width:1001px){.coastal-destination-card:last-child:nth-child(3){grid-column:1/-1}}

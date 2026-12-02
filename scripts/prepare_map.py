@@ -28,15 +28,29 @@ def verify_files(root, files):
             raise ValueError(f'Source checksum mismatch: {name}')
 
 
-def validate_table(table, resolution, key):
-    ids = table[key].to_pylist()
-    if None in ids or len(set(ids)) != len(ids):
-        raise ValueError('Duplicate or null native cell keys in selected slice')
-    if any(not h3.is_valid_cell(i) or h3.get_resolution(i) != resolution for i in ids):
-        raise ValueError('Invalid native H3 identity/resolution')
+def validate_table(table, resolution, key, *, previous_cells=None):
+    """Validate the full slice and return newly checked IDs in native order.
+
+    Callers encoding IDs omit previous_cells and receive the complete vector.
+    A catalog reader can supply a verified vector at the same resolution.
+    """
+    cells = table[key]
     for name in ('H3_RESOLUTION', 'h3_resolution'):
-        if name in table.column_names and set(table[name].to_pylist()) != {resolution}:
+        if name in table.column_names and set(pc.unique(table[name]).to_pylist()) != {resolution}:
             raise ValueError('Mixed native resolution in selected slice')
+    if previous_cells is not None and cells.equals(previous_cells):
+        return []
+    if pa.types.is_dictionary(cells.type):
+        cells = cells.cast(cells.type.value_type)
+    if cells.null_count or pc.count_distinct(cells).as_py() != len(cells):
+        raise ValueError('Duplicate or null native cell keys in selected slice')
+    if previous_cells is not None and pa.types.is_dictionary(previous_cells.type):
+        previous_cells = previous_cells.cast(previous_cells.type.value_type)
+    if previous_cells is not None and cells.type == previous_cells.type:
+        cells = pc.filter(cells, pc.invert(pc.is_in(cells, value_set=previous_cells)))
+    ids = cells.to_pylist()
+    if any(not h3.is_valid_cell(cell) or h3.get_resolution(cell) != resolution for cell in ids):
+        raise ValueError('Invalid native H3 identity/resolution')
     return ids
 
 
@@ -60,6 +74,29 @@ def map_kind(field, entry):
     if pa.types.is_date(field.type) or pa.types.is_timestamp(field.type):
         return None  # Native temporal support stays in the inspector, not a category map.
     raise ValueError(f'Unsupported source type: {name}: {field.type}')
+
+
+def feature_metadata(field, entry, resolution, rows, source, dataset, product_id,
+                     feature_prefix, column_names, key, kind, categories, value_range, available):
+    col = entry.get('source_column') or field.name
+    qualifiers = entry.get('qualifiers', [])
+    qualifiers = list(dict.fromkeys(qualifiers + entry.get('row_quality_and_coverage_columns', []) + entry.get('source_observation_period_columns', []) + [entry.get('source_release_id_column')]))
+    qualifiers = [q for q in qualifiers if q and q in column_names and q not in (key, 'H3_RESOLUTION')]
+    return {
+        'id': feature_prefix + field.name, 'column': field.name, 'productId': product_id,
+        'dataset': dataset, 'kind': kind, 'categories': categories,
+        'resolution': resolution, 'name': entry.get('common_name') or col.replace('_', ' ').capitalize(),
+        'family': entry.get('family', field.name.split('__')[0] if '__' in field.name else 'PREFERRED'),
+        'unit': entry.get('unit', unit(col)) if kind == 'numeric' else 'category',
+        'range': value_range,
+        'available': available, 'rows': rows, 'role': entry.get('role', 'source_field'),
+        'qualifiers': qualifiers, 'sourceRelease': entry.get('source_release', source['release']),
+        'sourcePath': entry.get('source_path', source['path']), 'sourceSha256': entry.get('source_sha256', source['sha256']),
+        'definition': entry.get('definition', entry.get('units_and_support', 'Unchanged source values; retain linked source qualifications.')),
+        'modelingEligibility': entry.get('modeling_eligibility', 'not_assigned; preserve source semantics'),
+        'aliasOf': entry.get('alias_of'), 'arrowType': str(field.type),
+        **({'measurement': entry['measurement']} if entry.get('measurement') else {}),
+    }
 
 
 class Exporter:
@@ -108,25 +145,10 @@ class Exporter:
                 continue
             present = [v for v in values if v is not None]
             categories = sorted(set(present), key=lambda v: (type(v).__name__, str(v))) if kind == 'categorical' else None
-            col = entry.get('source_column') or field.name
-            qualifiers = entry.get('qualifiers', [])
-            qualifiers = list(dict.fromkeys(qualifiers + entry.get('row_quality_and_coverage_columns', []) + entry.get('source_observation_period_columns', []) + [entry.get('source_release_id_column')]))
-            qualifiers = [q for q in qualifiers if q and q in table.column_names and q not in (key, 'H3_RESOLUTION')]
-            features.append({
-                'id': feature_prefix + field.name, 'column': field.name, 'productId': product_id,
-                'dataset': dataset, 'kind': kind, 'categories': categories,
-                'resolution': resolution, 'name': entry.get('common_name') or col.replace('_', ' ').capitalize(),
-                'family': entry.get('family', field.name.split('__')[0] if '__' in field.name else 'PREFERRED'),
-                'unit': entry.get('unit', unit(col)) if kind == 'numeric' else 'category',
-                'range': [min(present), max(present)] if present and kind == 'numeric' else [0, max(1, len(categories or []) - 1)],
-                'available': len(present), 'rows': len(ids), 'role': entry.get('role', 'source_field'),
-                'qualifiers': qualifiers, 'sourceRelease': entry.get('source_release', source['release']),
-                'sourcePath': entry.get('source_path', source['path']), 'sourceSha256': entry.get('source_sha256', source['sha256']),
-                'definition': entry.get('definition', entry.get('units_and_support', 'Unchanged source values; retain linked source qualifications.')),
-                'modelingEligibility': entry.get('modeling_eligibility', 'not_assigned; preserve source semantics'),
-                'aliasOf': entry.get('alias_of'), 'arrowType': str(field.type),
-                **({'measurement': entry['measurement']} if entry.get('measurement') else {}),
-            })
+            features.append(feature_metadata(field, entry, resolution, len(ids), source, dataset, product_id,
+                feature_prefix, table.column_names, key, kind, categories,
+                [min(present), max(present)] if present and kind == 'numeric' else [0, max(1, len(categories or []) - 1)],
+                len(present)))
         self.report.append({'product': product_id, 'slice': slice_value, 'rows': len(ids), 'fields_exactly_read_back': len(columns), 'map_fields': len(features), 'source_sha256': source['sha256']})
         return {'rows': len(ids), 'cells': cells, 'columns': columns, 'sourceSha256': source['sha256'], 'sourcePath': source['path'], 'resolution': resolution}, features
 
@@ -166,7 +188,7 @@ def prepare(seascape, governance, output, human=None):
                        'seascape': {'name': 'Seascape', 'release': seascape.name, 'manifestSha256': manifest_hash, 'status': 'published partial source release', 'publishedAt': receipt['published_at_utc'], 'limitations': 'Partial source coverage; retained source observations may be historical or undated.'},
                        'kelp': {'name': 'Annual kelp', 'release': Path(sidecars[0]['absolute_path']).parents[1].name, 'status': 'source-qualified mapped evidence', 'limitations': 'Select one recorded survey year. Positive mapped evidence is not current presence; missing survey support is not absence.'},
                        'coastal-rays': {'name': 'Directional coastal bounds', 'release': Path(sidecars[1]['absolute_path']).parent.name, 'status': 'source-qualified geometric bounds', 'limitations': 'Select one of 16 bearings. Origin-defined mapped water bounds are not qualified physical fetch.'},
-                   }, 'unavailableProducts': [{'name': 'Viewshed in Data/', 'reason': 'Readiness records only; no completed regional metric product in Data/viewshed. The separate Viewshed page uses its explicitly sourced research pilot.'}]}
+                   }}
         dictionary = json.loads((seascape / 'FIELD_DICTIONARY.json').read_text())
         for res in (6, 8):
             source_path = f'metrics/SEASCAPE_STATIC_NATIVE_R{res}.parquet'

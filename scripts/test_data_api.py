@@ -55,7 +55,14 @@ class ApiTests(unittest.TestCase):
         return response.json()
 
     def values(self, catalog):
-        binding = catalog['products']['seascape-population-static-r6']['columns']['POPULATION']
+        product = catalog['products']['seascape-population-static-r6']
+        if product.get('deferred'):
+            response = self.client.get('/api/datasets/seascape/product', params={
+                'snapshot': catalog['manifestSha256'], 'product': 'seascape-population-static-r6', 'column': 'POPULATION'})
+            self.assertEqual(response.status_code, 200, response.text)
+            product = response.json()
+        binding = product['columns']['POPULATION']
+        self.last_binding = binding
         response = self.client.get(binding['url'])
         self.assertEqual(response.status_code, 200)
         self.assertEqual(hashlib.sha256(response.content).hexdigest(), binding['sha256'])
@@ -99,6 +106,80 @@ class ApiTests(unittest.TestCase):
                 self.catalog()
                 self.assertEqual(read.call_count,1)
 
+    def test_scoped_catalog_and_assets_never_prepare_other_datasets(self):
+        from local_data import Reader
+        original = Reader.get
+        domains = []
+        def get(reader, domain):
+            domains.append(domain)
+            if domain != 'seascape':
+                raise AssertionError('Unselected source was touched')
+            return original(reader, domain)
+        with patch.object(Reader, 'get', get):
+            response = self.client.get('/api/datasets/seascape/catalog')
+            self.assertEqual(response.status_code, 200, response.text)
+            catalog = response.json()
+            self.assertEqual(catalog['datasetApi'], {'version': 1, 'domain': 'seascape'})
+            self.assertEqual(self.values(catalog), [0., None])
+            self.assertEqual(domains, [])  # No eager dataset exporter is invoked.
+            self.assertEqual(set(self.app.state.layers.workers), {'dataset:seascape'})
+            worker = self.app.state.layers.worker('seascape', scoped=True)
+            with patch.object(worker.reader, 'request', wraps=worker.reader.request) as read:
+                self.assertEqual(self.client.get('/api/datasets/seascape/catalog').json(), catalog)
+                self.assertEqual(read.call_count, 0)
+            self.fixture.write([None, 19.25])
+            changed = self.client.get('/api/datasets/seascape/catalog').json()
+            self.assertEqual(self.values(changed), [None, 19.25])
+            (self.fixture.source/'population-r6-static.parquet').write_bytes(b'incomplete')
+            with self.assertLogs('marinecast.layers', level='ERROR'):
+                self.assertEqual(self.client.get('/api/datasets/seascape/catalog').status_code, 503)
+                binding = self.last_binding
+                self.assertEqual(self.client.get(binding['url']).status_code, 503)
+
+    def test_selected_product_parameters_snapshot_and_details_are_bound(self):
+        catalog = self.client.get('/api/datasets/seascape/catalog').json()
+        params = {'snapshot': catalog['manifestSha256'], 'product': 'seascape-population-static-r6', 'column': 'POPULATION'}
+        route = '/api/datasets/seascape/product'
+        for changes in [{'snapshot': 'bad'}, {'unknown': 'anything'}, {'details': 'yes'}, {'column': ''}]:
+            self.assertEqual(self.client.get(route, params=params | changes).status_code, 400)
+        self.assertEqual(self.client.get(route, params=[*params.items(), ('column', 'POPULATION')]).status_code, 400)
+        selected = self.client.get(route, params=params)
+        self.assertEqual(selected.status_code, 200)
+        self.assertEqual(set(selected.json()['columns']), {'POPULATION'})
+        head = self.client.head(route, params=params)
+        self.assertEqual(head.status_code, 200)
+        self.assertEqual(head.content, b'')
+        self.assertEqual(int(head.headers['content-length']), len(selected.content))
+        self.fixture.write([None, 4.], added=True)
+        with self.assertLogs('marinecast.layers', level='ERROR'):
+            self.assertEqual(self.client.get(route, params=params).status_code, 503)
+            self.assertEqual(self.client.get(selected.json()['cells']['url']).status_code, 503)
+        fresh = self.client.get('/api/datasets/seascape/catalog').json()
+        params['snapshot'] = fresh['manifestSha256']
+        complete = self.client.get(route, params=params | {'details': 'true'}).json()
+        self.assertEqual(set(complete['columns']), {'POPULATION', 'NEW_MEASUREMENT'})
+
+    def test_scoped_routes_reject_unknown_domains_and_unregistered_assets(self):
+        self.assertEqual(self.client.get('/api/datasets/unknown/catalog').status_code, 404)
+        self.assertEqual(self.client.post('/api/datasets/seascape/catalog', json={}).status_code, 405)
+        for name in ('private.json', 'unregistered/catalog', 'unregistered/product'):
+            with self.assertLogs('marinecast.layers', level='ERROR'):
+                response = self.client.get('/api/datasets/seascape/assets/' + name)
+            self.assertEqual(response.status_code, 503)
+            self.assertNotIn(str(self.fixture.root), response.text)
+
+    def test_component_catalog_rebinds_urls_without_mutating_source_metadata(self):
+        from dataset_routes import scoped_catalog
+        original = {'datasets': {'human': {'release': 'fixture', 'status': 'qualified preview'}},
+                    'features': [], 'products': {'one': {'cells': {
+                        'url': '/local-data/seascape/fixture/cells.json', 'sha256': 'unchanged'}}}}
+        value = scoped_catalog(original, 'human')
+        self.assertEqual(value['receiptStatus'], 'validated local dataset')
+        self.assertEqual(value['datasets'], original['datasets'])
+        self.assertEqual(value['products']['one']['cells'], {
+            'url': '/api/datasets/human/assets/fixture/cells.json', 'sha256': 'unchanged'})
+        self.assertEqual(original['products']['one']['cells']['url'], '/local-data/seascape/fixture/cells.json')
+
     def test_parallel_requests_share_one_validated_catalog(self):
         worker = self.app.state.layers.worker('seascape')
         from local_data import Reader
@@ -135,10 +216,14 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(sources.version('human'), initial)
             self.assertEqual(inspect.call_count, 1)
             audit.write_bytes(b'changed audit')
-            self.assertNotEqual(sources.version('human'), initial)
+            changed = sources.version('human')
+            self.assertNotEqual(changed, initial)
             self.assertEqual(inspect.call_count, 1)
             audit.unlink()
-            self.assertTrue(sources.version('human').startswith('unavailable:'))
+            missing = sources.version('human')
+            self.assertNotEqual(missing, changed)
+            self.assertEqual(sources.version('human'), missing)
+            self.assertEqual(inspect.call_count, 1)
 
     def test_partial_catalog_is_retried_with_unchanged_source_tokens(self):
         self.catalog()

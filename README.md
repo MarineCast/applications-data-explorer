@@ -2,7 +2,232 @@
 
 React + TypeScript data explorer. The Features page opens the latest prepared local Data catalog: native seascape, governance, annual kelp and directional coastal bounds. Its default layer is seascape bathymetry. A persistent localhost FastAPI service serves exact source values, nulls, native H3 keys and linked qualifiers through validated, process-owned browser encodings. No scientific variables are recomputed and no data acquisition or release promotion occurs.
 
-The Viewshed layer in Features reads the completed regional land-to-water research pilot through a separate, ignored local cache. Relationships calculates source-backed local exploratory associations through the same localhost FastAPI service; Models and Forecasts show Coming soon pages; Data Health retains deterministic synthetic fixtures. The Features page uses source-backed local Data products. MapTiler supplies Features-page basemap cartography only; source values stay in the local app. Features mounts its map, product dock, Insights and actions immediately while source catalogs and selected layer assets load independently. The renderer is warmed in the background before navigation; geographic cartography retains its neutral loading state until it is ready and never substitutes an illustrative coastline for native data. Catalog and layer failures remain retryable over the same mounted map. Features uses one compact red warning style for source, basemap, layer, smoothing, comparison and Viewshed notices. Floating warnings share a bottom-left stack that moves above overlapping legends and timelines, retaining each retry/dismiss action and source Details. Notices inside dialogs and detail panels use the same card within their current focus context. Loading indicators remain separate. See [Features QA](docs/qa/features-review.md). Seascape overlays are full native H3 cells. Viewshed attaches its saved land/water geometry and weights to that same Features basemap instance. Switching domains preserves the map style and camera. The clipped land/water shapes retain their original roles; Viewshed does not create another map or substitute a coastline when geographic cartography is unavailable.
+The Viewshed layer in Features reads the validated regional land- and water-observer results from the local Data delivery. Relationships calculates source-backed local exploratory associations through the same localhost FastAPI service; Models offers retrospective ecotype imputation and seasonal reporting forecasts; Data Health retains deterministic synthetic fixtures. The Features page uses source-backed local Data products. MapTiler supplies Features-page basemap cartography only; source values stay in the local app. Features mounts its map, product dock, Insights and actions immediately while source catalogs and selected layer assets load independently. The renderer is warmed when Features is opened; geographic cartography retains its neutral loading state until it is ready and never substitutes an illustrative coastline for native data. Catalog and layer failures remain retryable over the same mounted map. Features uses one compact red warning style for source, basemap, layer, smoothing, comparison and Viewshed notices. Floating warnings share a bottom-left stack that moves above overlapping legends and timelines, retaining each retry/dismiss action and source Details. Notices inside dialogs and detail panels use the same card within their current focus context. Loading indicators remain separate. See [Features QA](docs/qa/features-review.md). Seascape and regional Viewshed display native H3 cells on the same Features basemap. Switching domains preserves the map style and camera. The optional Viewshed pilot uses its saved clipped land and water shapes.
+
+
+## Ecotype imputation review
+
+Open **Models → Imputation** (`#models?view=imputation`) to review retained unknown-report weights on the same
+MapTiler basemap as Features. Choose a model and source, use All / SRKW / Transient /
+Uncertain emphasis, or restrict the map to originally unknown reports. Solid points
+are observed labels; rings are imputed unknown reports. Purple denotes uncertain
+predictions, while observed NRKW/mixed reports remain separately colored. Click a
+point for its original label, exact weights, source, date and event identity.
+
+The bottom two-handle slider selects an inclusive native-date range; date inputs
+and All time provide precise entry/reset. Optional daily, weekly, monthly and yearly
+stepping browses calendar periods within that window; Off restores the full range.
+Play/Pause animates the selected grain at 0.5×–4× speed. Model fit & information
+opens a table of saved validation scores: click column headers to sort and a row
+for details, then use that model on the map. Cross-experiment ranks are descriptive. All time means the available delivered
+history, not invented predictions outside it. Independent specialist scores remain
+independent. See [imputation review contract and QA](docs/qa/imputation.md).
+
+The read-only `/api/imputation/catalog`, `/observations`, and `/weights?model=…`
+endpoints consume canonical sightings plus named retained OrcaCast unknown-weight
+exports. `MARINECAST_IMPUTATION_ROOT` optionally selects the imputation output root;
+the default is `../../Modeling/OrcaCast/outputs/pod-type-imputation`. No evaluation
+cases, model refitting, source-label edits, or presence forecasts are involved.
+
+## Seasonal reporting forecasts
+
+Open **Models → Seasonal Activity** (`#models?view=forecasts`) to compare the retained seasonal activity models.
+Open **Generated forecasts** to choose a locally generated OrcaCast bundle, report group, model, period and H3 cell. The table retains the model cutoff and missing values. [Prepare an input and generate the bundle](../../Modeling/OrcaCast/notebooks/modeling/models/seasonal-activity/docs/generate-forecasts.md)
+
+Seven additional study-wide candidates compare fixed 50/50 ensembles, Prophet annual levels and Fourier orders. All have matched retrospective scores and 2026–2027 point projections. [Experiment results](../../Modeling/OrcaCast/notebooks/modeling/models/seasonal-activity/docs/level-ensemble-results.md)
+
+**Forecasts** opens directly on the timeline of forecasts and observations. Choose **Ecotype** or All reports, then open **More settings** to select forecast years, include or exclude models and choose weekly, monthly or yearly periods. The available study-wide models start selected. January catalog projections cover 2026–2027. The extended classical experiments supply earlier 2022–2023 counts. Rolling forecasts use the chosen lead and appear only over supported dates.
+
+In **More settings → Models to compare**, ★ marks the November 24 selection for 2027 whole-area reported group-days. **Show 2027 recommendation** selects that year and draws the chosen model alone. Southern Residents use the recent seasonal shape with a partial-year level. Bigg’s and all reports each use their own five-model average. The option gives the model’s weekly count MAE against recent-year A3 over 312 complete weeks in 2020–2025. The star stays with the issued choice when you sort by another metric. Performance also shows the November recipe’s replay count errors for the selected completed periods. [OrcaCast model decisions and forecast scope](../../Modeling/OrcaCast/notebooks/modeling/models/seasonal-activity/docs/whole-area-outlook.md)
+
+The timeline reads saved weekly, monthly and annual counts, ranges and indices. The one-day year-end bin has an expected count and unavailable weekly uncertainty. **Four-season outlook** below the 2027 timeline gives the methods, counts, ranges and historical coverage for winter 2026–27 through fall 2027. The local API reads the checksum-verified issue from `experiments/whole-area-outlook-20261124` under the configured seasonal root. An absent issue leaves the existing catalog available. [Seasonal reader and picker QA](docs/qa/seasonal-forecasts.md#november-whole-area-recommendations)
+
+On the weekly Southern Resident timeline, **Busy-week warnings** compares season + days since last report (2 weeks) or season alone (4 weeks) with high-or-rising. Choose saved forecasts or historical replay and select a target week to inspect both decisions and the observed group-days. The matched totals use completed weeks with both decisions. The busy threshold is 56 reported group-days. [Weekly warning contract](../../Modeling/OrcaCast/notebooks/modeling/models/seasonal-activity/docs/rolling-origin.md#prospective-southern-resident-busy-week-warnings)
+
+**Performance** inherits the ecotype, years, granularity and rolling lead. Every model has a row regardless of timeline selection. Click a column heading to sort or reverse the order. Arrows show direction and distance from the peer median. Missing scores appear as dashes. January catalog scores and rolling-origin errors use their respective available holdouts. [Calendar aggregation and replay checks](../../Modeling/OrcaCast/notebooks/modeling/models/seasonal-activity/docs/rolling-origin.md#calendar-periods)
+
+Choose **50/50 recent-year A3 + rolling four-week mean** on the weekly timeline for the 2025 or 2026 replay. **Performance → Matched weeks** compares all 31 models on identical seven-day targets at 1, 2 or 4 weeks ahead. The lead selection also controls the timeline. MAE, RMSE and signed bias use weekly report-group-day counts; each available selected year receives equal weight. [Matched-week model comparison](../../Modeling/OrcaCast/notebooks/modeling/models/seasonal-activity/docs/matched-week-results.md)
+
+**Diagnostics** lets you choose January or rolling forecasts and select one or more models for the same year. Weekly error compares each forecast with its archived count. January models with retained distributions also support weekly predictive loss and probability calibration. Peak timing shows smoothed calendar peaks for January backtests and highest matched weeks for rolling forecasts. Rolling comparisons use one common lead. The January calibration plot includes all 18 classical and ensemble forecasts plus expanding-history Prophet in 2025. The values table shows each of these models’ observed period count.
+
+You can switch between tabs and return to the same diagnostic comparison and Performance sort. Changing the rolling lead updates the rolling forecasts and their scores. January forecasts keep their original target periods.
+
+The **Models to compare** picker includes recent-year A3, the cell-only smoother and A7–A9
+for the 2024–2025 backtests and the 2026–2027 research projections. Recent-year A3,
+cell-only and A7 include weekly, monthly and yearly grid forecasts with predictive ranges.
+Each option is labeled **Study-wide**, **Grid**, or **Study-wide + grid**. The picker
+also shows restrictions for older research runs with partial forecast coverage.
+[Research forecast coverage](docs/qa/seasonal-forecasts.md#research-backtest-comparison)
+**Diagnostics** shows signed weekly error, predictive loss, calibration and peak timing. **Spatiotemporal Activity** (`#models?view=spatiotemporal`)
+holds the grid map, date slider and selected-cell timeline with Plot and Table views. Click a cell or use
+the **Cell** selector to change the curve. On narrow screens, the map and
+timeline stack vertically. Both tabs share ecotype and date. Each tab has
+its own model selection and blend settings. The grid opens with all eligible models selected.
+[Activity tabs and QA](docs/qa/seasonal-forecasts.md#time-series-and-grid)
+
+Use **Forecast settings → Models to compare → Deselect all** to start with an empty chart. **Sort models** orders all options by count MAE, count RMSE, weekly predictive loss, or study-wide monthly share MAE. Scores use the current ecotype, geographic scope and granularity, with equal weight per selected backtest year. With only projection years visible, the picker labels and uses all available backtest years. Missing scores appear last. Catalog order is the initial setting.
+
+Use **Ecotype** beside the tabs to choose **All reports**, **Southern Resident**,
+or **Bigg’s (transient)**. Each channel has separate fits, archive rates and
+backtest diagnostics. The known channels count preprocessing labels. Unknown,
+mixed and other reports stay in All reports. Models (`#models`) opens Imputation
+by default. The three sibling tabs are along the right edge.
+Existing `#forecasts` links redirect to Seasonal Activity. Open **Forecast settings**
+beside **Ecotype** in Seasonal Activity or in the Spatiotemporal Activity timeline
+to **Refresh data** or change **Forecast Year**, **Models to compare**,
+**Granularity**, **Display metric**, **Show weighted average** or
+**Show uncertainty bands**. Weighted comparisons can mix original and research models
+with 90% expected-rate intervals at all three time scales. **Backtest coverage**
+beside the ranges shows the observed percentage and the covered and eligible case counts
+for the saved development years, including when the plot shows only projections.
+Recent-year A3 is the study-wide reference. Expand the coverage summary for the other
+displayed ranges. Grid coverage pools all cells. At weekly granularity it also shows
+coverage among cell-weeks with at least one recorded report-group-day. Spatiotemporal Activity
+includes **Model shown on map** and opens the across-cell evaluation through
+**Model information**. The study-wide ranking includes every eligible model. Forecast settings controls which curves appear on the timeline. Grid scores rank the chosen candidates using the selected
+Forecast Year and Granularity. Multiple scored years count equally. Click a
+metric header to rank by that metric and click it again to reverse the order.
+Count MAE is the initial study-wide ranking. The grid defaults to predictive loss. Positive-week Brier scores use the
+saved hurdle probability or the chance of a positive count implied by each retained
+weekly distribution. Mixtures combine component probabilities before scoring.
+When enabled in Forecast settings,
+the weighted forecast uses the selected weights and appears in the
+same rankings, weekly loss plot, and weekly calibration plot. Green up and red down arrows show performance relative to the median
+for each metric. Arrow weight shows the size of the gap within that metric.
+For 90% coverage, closer to the nominal 90% is better. Hover, focus, or tap a
+model name or column heading for its definition. The arrow key sits below the table.
+
+Click a legend entry in the study-wide forecast or diagnostic plots to hide
+its line. Hidden entries are crossed out and another click restores them.
+Legend clicks affect the plot and its hover readings. Forecast settings
+control which models are included in the tables and the weighted forecast.
+
+In **Seasonal Activity → Diagnostics**, choose one model and year, then select Peak timing, Weekly surprises or Probability calibration. Hover or tap either plot to read each model's
+value for the nearest week or expected cumulative share. Tab to a plot and
+use the arrow keys to inspect the same values. The **2026** and **2027**
+projections are unscored.
+The **Seasonal peak errors** table compares study-wide forecast and archive peaks
+after 28-day circular Gaussian smoothing. Select a year to see both peak
+dates and rates, timing error in days, and signed size error in percent. The
+weighted forecast appears when its component models cover the selected backtests.
+[Peak method and API fields](docs/qa/seasonal-forecasts.md#seasonal-peak-diagnostics)
+In Seasonal Activity, **Expand** makes a plot taller in place and **Restore**
+returns it to its default height. In the grid model information dialog,
+**Expand** displays one plot at a time.
+If the local API predates Diagnostics, restart the API and choose **Retry diagnostics**.
+Drag to pan the Seasonal Activity map and scroll over the map to zoom. The compact
+legend shows the active map model, selected period, metric and numeric color scale.
+Click it to change the palette or scaling, or choose **Reset map view** to return
+to the starting position and zoom. The default
+color scale uses a fixed range within each forecast year. Period min–max and
+quantiles use the regions in the current period, so colors can represent
+different values as you move through time. Log scaling uses the forecast-year
+range and includes zero. Custom limits use the displayed metric's units and
+clamp colors beyond the limits. Difference maps use diverging palettes with
+zero centered. The info button shows the applied range, units and meaning of
+gray regions. Map provider credits appear as a short linked line below it.
+Hover over a region to see its label, the selected week, month or year, and the
+displayed model or model difference with the metric value and units. Current
+forecast regions are identified by their native H3 IDs.
+The Spatiotemporal Activity timeline footer includes **Cell**, **Model information** and the time slider.
+The slider shows the selected period and has arrows for moving
+one period back or forward. Each dot marks an available week, month or year. Hover
+to preview its label or click to select it. The labeled year markers jump to the
+first available period in the year. **Jump to date** selects the available period
+containing the entered calendar date. The controls wrap at narrow widths. On desktop the timeline starts at its compact
+height and fills the space up to the map legend. Drag the top-right grip or focus
+it and use the arrow keys to resize. The workspace limits height. Press Home,
+double-click the grip or choose **Reset size** beside **Expand** to restore the
+default width and height.
+In Spatiotemporal Activity, **Expand** opens a near-full-screen chart with the same uncertainty setting and
+tooltips. The chart tooltip can extend above the compact timeline to keep the
+date and forecast ranges visible. Closing returns to the embedded panel at the
+previous size. **Plot** and **Table** share the same space in compact and expanded
+views. The table shows each
+model’s 90% predictive rate range beneath its forecast and highlights the selected
+period. Column headers and units remain visible while scrolling. On narrow
+screens, **Table** stacks the forecast values, ranges and observed archive rate for
+the selected period. **All periods** opens the complete table.
+The methods note below the toolbar expands for monthly and yearly details. Monthly
+summaries weight native weekly rates by overlapping days. Yearly summaries combine
+the weeks in the forecast period. Both retain daily-average rate units. The
+default period-enabled run supplies
+monthly bands, annual error bars and table/tooltip ranges for both models. These conditional
+90% ranges assume independent weeks and uniform within-week dates; backtests under-cover
+and they are not calibrated. Model scores show coverage at each available granularity. Older
+runs without a period companion retain unavailable period ranges/monthly outcomes.
+Period hurdle probabilities remain unavailable.
+Period selection updates the map, curve, table and date controls together. Hover
+over the plot or use the arrow keys with the plot focused to preview a period,
+each model’s forecast and its 90% predictive range. Click, tap or press Enter
+to select the period on the plot. Seasonal Activity shows available ranges for the
+checked study-wide forecasts. On the map tab, shading and annual error bars follow the
+single model or weighted average shown on the map. A difference map uses muted
+ranges for the forecasts being compared. **Show uncertainty bands** in **Forecast settings** controls the
+plot shading and error bars. The chart scales to the visible forecasts,
+observations and ranges. Plot tooltips and the grid forecast table show every
+available range and the forecast units.
+With **Relative seasonal index**, the dotted **Observed seasonal index** line
+divides the observed rate for each period by the archive's own annual daily
+average for that area and ecotype. It requires a complete calendar year and a
+positive annual average, so the partial 2026 archive appears under Expected
+reporting rate.
+The **Forecast Year** picker shows checked years, their forecast types and a
+selection count. The view opens with 2024, 2025, 2026 and 2027 selected. You can
+uncheck years to focus the chronological timeline. The view uses one current comparison
+automatically, with no Run setting. The highlighted period controls the map.
+2024–2025 are scored backtests; 2026–2027 are unscored research projections using
+2021–2025 training. The plot labels both groups and lightly shades the projection
+periods. When the November 6, 2026 cutoff is visible, its label sits just
+above the curves, with a dotted guide to the observed archive endpoint.
+The 2026 **Monthly** and **Yearly** forecasts cover the full calendar by default.
+The observed archive ends November 6. For November 2026 and the 2026 yearly
+period, the plot tooltip and grid forecast table show the full forecast plus the forecast and
+observed rates over the same dates through November 6. Each forecast includes
+its own 90% range when available, including the weighted average. Choose
+**Match observed dates** under **2026 forecast window** to apply that shorter
+window to the plot and map as well.
+Weekly forecasts retain their native bins. The chart joins adjacent forecast periods
+across years and breaks where periods are missing.
+Information icons beside each forecast dropdown explain its purpose. Forecast Year lists
+the training years for each retained option. Help opens on hover, focus or tap.
+Use **Models to compare** to choose models for the forecast plots and grid forecast table,
+with distinct colors, line styles and full model labels. The map starts with the
+first checked model with a grid forecast. On the map tab, click a model in the plot legend to show it on the map while
+keeping all checked curves visible. The active map model is highlighted in the
+legend. **Model shown on map** also offers **Weighted average** and, when exactly
+two models are checked, **Model difference** (first minus second). A weighted average starts
+with equal weights. Enter relative weights and select **Apply weights**. For
+example, 1 and 3 become 25% and 75%. Zero excludes a model. The map combines
+compatible values for the selected period and region in their original units. The
+map tooltip shows the applied weights. Choosing the weighted map also enables
+**Show weighted average**, which adds a plot line and a grid table column alongside the
+individual forecasts and observed archive rate. Use this toggle to control the
+comparison independently of the map. The plot tooltip lists the applied weights.
+The study-wide and grid views keep their own blend weights.
+For expected reporting rate, weekly, monthly and yearly views include a central
+90% predictive range from the weighted mixture of the saved model distributions.
+When the weighted average is shown on the map, the plot emphasizes this range
+with a purple band or annual error bars. The tooltip and table display the
+bounds in report-group-days per calendar day.
+Hurdle-only metrics are available when compatible with the selected models. Research
+projections are not operational whale-presence forecasts.
+
+The read-only `/api/seasonal-activity/{catalog,series,map,coverage,blend-intervals,blend-evaluation,evaluation,diagnostics}` endpoints validate
+OrcaCast's `seasonal_reporting.v1` all-report and `seasonal_reporting.v2` known-ecotype artifacts.
+`coverage` returns inclusive interval hit and case counts by model, scope, granularity
+and backtest year using matched archived counts and available bounds. It also returns
+hit and case counts for positive outcomes. `blend-evaluation` supplies equivalent counts
+for the selected distribution mixture. `evaluation` exposes `positive_week_brier`
+where complete weekly scores can be derived from a retained probability or distribution.
+For `series`, `map` and `blend-intervals`, `window=full` selects the full calendar.
+`window=archive` is the API default and uses the archive-matched monthly and yearly
+periods when the retained run supplies them.
+`MARINECAST_SEASONAL_ROOT` optionally overrides
+the retained model-output root. Restart the API after pulling adapter changes. The app can combine weekly
+responses from an older API that only accepts one year at a time. Monthly and yearly
+views, weighted maps, comparisons of more than two models, and Diagnostics require the current API. No model
+refitting or Data mutation occurs. See [consumer contract and QA](docs/qa/seasonal-forecasts.md).
 
 ## Local development
 
@@ -34,7 +259,34 @@ invalidate the affected cache. A first or changed-source load can remain slow
 because checksum validation and exact-value encoding are preserved. See
 [FastAPI layer service and measured QA](docs/qa/fastapi-layers.md).
 
+The Relationships variable picker reads the validated Seascape catalog. Analysis
+opens the selected native product or survey slice and reads its values and quality
+fields from Arrow. Imputation projects six sighting columns and four columns for
+the chosen weights. Its observations endpoint revalidates a private browser copy
+with an ETag and retains one encoded response up to 32 MiB. The seasonal timeline
+loads the geographic renderer when the grid is opened. Home initially loads the
+selected theme photograph and defers its renderer under reduced motion until
+animation is enabled. [Local load measurements and parity checks](docs/qa/selected-loading.md#explorer-load-review--2026-11-25)
+
+Seascape's catalog validates current source/audit bindings and metadata without
+encoding every metric. It hashes each public file and each external audit before
+and after catalog construction. Identical public bytes can reuse their embedded
+audit receipt. Within one build, overlapping grids can reuse H3 checks for cells
+already verified at the same resolution. The initial map loads the selected cells
+and metric. Opening the inspector or export loads qualifiers. Source, export,
+help and Viewshed controls load as separate JavaScript chunks. A bounded Arrow
+history avoids repeating annual Parquet reads during validation.
+[Seascape validation timings and integrity checks](docs/qa/selected-loading.md#initial-seascape-validation)
+
 Features reads the current final products in `../../Data` automatically. Replacing a valid product or updating its catalog refreshes variables, periods and map values in the open app without a manual preparation command, restart or page reload. Delivery files are checked every two seconds; new values appear after their source validation finishes. Existing selection, camera and display settings stay in place. Invalid replacements are reported instead of silently using old values. Publish related files and their integrity receipts together; partial writes remain unavailable until valid.
+
+Human's checksum-bound static audit may live beside its historical external receipt or under `Data/Human/receipts/<run-id>/`. Audits under `tmp/` or directly beside the public Parquets are rejected. This supports the output-owned Human lifecycle without changing displayed values or missingness; see [Human delivery](../../Toolkits/toolkit-human/docs/final-delivery.md).
+
+When both historical evidence files for the pinned October 25, 2026 Human snapshot are absent,
+Features opens a labeled population preview. It shows the five exact R7 estimates from the
+preserved Parquet and treats per-cell audit details as unknown. The verified delivery remains
+required for infrastructure, civil calendar, and Relationships. Other snapshots use their
+normal receipt and audit validation. See [Human integration QA](docs/qa/human.md#population-preview--2026-11-05).
 
 The Seascape consumer tolerates adjacent `.txt` and `.md` review notes; notes are
 not data products, source bindings or instructions. Catalog-listed Parquets remain
@@ -68,9 +320,19 @@ the explicit NOAA/WDFW coordinate conflict remain in retained producer evidence;
 points outside native cell support do not become invented map cells. See
 `toolkit-seascape/docs/artificial-reefs.md` for the owning contract.
 
-Set server-only `MARINECAST_DATA_PYTHON` in `.env.local` to a Python environment with `pyarrow`, `numpy`, `h3`, `shapely` and `pyproj`. The existing `METEOROLOGY_PYTHON` setting remains supported. `MARINECAST_DATA_ROOT` optionally selects another Data directory. The reader uses existing source contracts and never acquires inputs, changes Data files or reruns their scientific calculations. Browser encodings are automatic, process-owned and bounded to the current and one previous generation per domain. Existing prepared assets are optional startup accelerators only when their source bindings still match. Weather values are queried directly from the current Parquets. `vite preview` proxies the same FastAPI service; builds do not duplicate `public/local-data` into `dist`.
+Set server-only `MARINECAST_DATA_PYTHON` in `.env.local` to a Python environment with `pyarrow`, `numpy`, `h3`, `shapely` and `pyproj`. The existing `METEOROLOGY_PYTHON` setting remains supported. `MARINECAST_DATA_ROOT` optionally selects another Data directory. The reader uses existing source contracts and never acquires inputs, changes Data files or reruns their scientific calculations. Browser encodings are automatic and process-owned. Eager domains retain the current and one previous generation; selected Seascape assets use a 128 MiB LRU in the current validated generation. Existing prepared assets are optional startup accelerators only when their source bindings still match. Weather values are queried directly from the current Parquets. `vite preview` proxies the same FastAPI service; builds do not duplicate `public/local-data` into `dist`.
 
-Viewshed is currently a specific exception: `Data/viewshed/READINESS.json` declares no completed pair product. The qualified retained pilot remains available. A pilot delivered into `Data/viewshed` with `runtime.json`, its source/model metadata and land/water/pair Parquets is detected automatically. Matching `components/manifest.json` and weights are used when present. `VIEWSHED_PILOT` and `VIEWSHED_COMPONENTS` optionally select another completed producer output; land-source geometry alone cannot supply pair weights.
+Features → Viewshed opens the regional delivery bound by `Data/Viewshed/regional-delivery.json`.
+The local API verifies the four native R7 Parquets and two producer metadata sidecars. No browser
+cache preparation is needed. Choose Land observers or Water observers and a metric, then select a
+target hex to inspect its pairs. Select a listed source or enter a native R7 source ID to map its
+target footprint. The overview averages the available modeled source pairs per target. Water
+vegetation is not applicable. The basemap colors full native R7 target hexes while pair scores
+retain their producer sampling support. See [regional Viewshed QA](docs/qa/viewshed-regional.md).
+
+An explicitly configured `VIEWSHED_PILOT` selects the retained research pilot instead.
+Without a regional manifest, the app can also discover a completed pilot in `Data/Viewshed`
+or use the existing pilot cache. `VIEWSHED_COMPONENTS` selects optional matching pilot diagnostics.
 
 Vite prints the local URL, normally http://127.0.0.1:5173. All Features layers, including Viewshed, request MapTiler cartography when configured; a missing key shows an explicit configuration message. Scientific values remain local. Relationships reads verified retained Orca records locally; no acquisition service is connected.
 
@@ -78,6 +340,8 @@ Vite prints the local URL, normally http://127.0.0.1:5173. All Features layers, 
 npm run typecheck
 npm run lint
 npm test
+# With the scientific Python environment activated:
+npm run test:python
 npm run build
 ```
 
@@ -87,14 +351,14 @@ Escape, leaving the menu, moving focus outside, clicking outside, or choosing a 
 it. Escape restores focus to the wave button. The header's page links and hamburger are removed.
 The MarineCast wordmark remains a Home link. Every page uses the order **Home, Features, Relationships, Health**. Viewshed is selected from the Features product dock; saved `#viewshed` links open `#map?layer=viewshed`. Features retains the existing `#map` route so saved links continue to work. The standalone Sightings page is removed; legacy `#sightings` links redirect to Features, which is the destination for future sightings integration. The dropdown has no data-status footer. Home additionally exposes the existing analytical destinations in its coastal sidebar.
 
-Every data page uses the shared `LegendDropdown` surface: a bottom-left legend and an upward popup with close, Escape, trigger-toggle and outside-click dismissal. Features layers retain their own units and scale calculations. Viewshed's product sidebar contains only Family (Land → water or Water → land) and Score display. Cells are selected directly on the map. Its legend uses the shared palette cards and Advanced controls for coloring, smoothing, contours, cell outlines and opacity. Smoothing blends original weights within their clipped land/water support; missing scores stay missing and Insights retain the original scores. Grid outlines live under Legend → Advanced. The shared header opens methods, credits and provenance. Relationships and Health use the same popup for chart keys. Home's decorative artwork has no quantitative legend. See [shared navigation QA](docs/qa/shared-navigation.md). Legend settings render in the browser top layer so Safari cannot clip them inside the scrollable legend; positioning stays anchored to the clicked card.
+The standard data-page legend uses the shared `LegendDropdown` surface: a bottom-left legend and an upward popup with close, Escape, trigger-toggle and outside-click dismissal. Features layers retain their own units and scale calculations. The retained Viewshed pilot's product sidebar contains Family (Land → water or Water → land) and Score display. Cells are selected directly on the map. The pilot legend uses the shared palette cards and Advanced controls for coloring, smoothing, contours, cell outlines and opacity. Smoothing blends original weights within their clipped land/water support; missing scores stay missing and Insights retain the original scores. Grid outlines live under Legend → Advanced. The shared header opens methods, credits and provenance. Relationships and Health use the same popup for chart keys. Home's decorative artwork has no quantitative legend. See [shared navigation QA](docs/qa/shared-navigation.md). Legend settings render in the browser top layer so Safari cannot clip them inside the scrollable legend; positioning stays anchored to the clicked card.
 
 ## Pages
 
 - **Home:** the original generated Pacific Northwest coastal image with gently animated water, clouds and fog beside the ivory atlas sidebar. Navigation starts with a compact icon rail on every visit. In light mode, the icon rail has a subtle sage gradient beside the warmer ivory gradient of the expanded area. The waves sit in the upper-left 62 px brand row, matching the data-page header position and size. Sidebar navigation has no Explore section heading. Sidebar destinations start higher; the card group is centered horizontally and vertically in the available space beside the sidebar. Short screens keep the first card reachable by scrolling. Hovering anywhere on the sidebar—including empty space, waves and Help—temporarily expands it; leaving the sidebar restores the rail. Moving between its items keeps it open, and mouse clicks do not pin it. Touch and keyboard users can expand/collapse with the waves button; Escape, outside focus and the phone scrim dismiss it. Above 700 px, the photograph and cards resize together beside the current sidebar width. Cards stack at 1000 px and below; at 700 px and below, the touch drawer overlays the cards and artwork. The compact cards use translucent ivory/sea-green surfaces (62–66% opacity) in light mode and navy/mint surfaces (59–64%) in dark mode, with matching decorative motifs, icon tiles, status pills and visible action rows. See [Home layout QA](docs/qa/home-sidebar-layout.md). The current Home item and all destination icons remain usable in either mode; the upper-right Menu button and From the shore shortcut are removed. The active images are local day/night PNGs with responsive cropping; A lazy-loaded WebGL effect moves pixels within masked water, sky and fog regions with subtle canopy sway while keeping rocks and mountains fixed; the original image remains the fallback. Water uses flowing texture motion with smaller traveling ripples, and cloud/fog drift fades continuously between phases. Rendering supports device pixel ratios up to 2, capped at approximately 4K framebuffer size; the source artwork itself remains 1672 × 941. Motion runs at up to 30 fps, pauses in hidden tabs, respects reduced-motion preferences, and has a small play/pause control. No React Three Fiber scene or GLB assets are loaded. The former boat, pan/zoom and reset controls remain removed. The image is evocative artwork, not source cartography. See [artwork and exact prompt](public/assets/home/ARTWORK.md#static-coastal-background-2026-10-16).
 - **Features (`#map`):** seascape and governance variables, annual kelp with survey-year selection, directional coastal bounds with bearing selection, categorical class/status maps, native R6/R8 selection, full-area colorbars, exact cell values and source/quality dialog, local JSON export, opacity, zoom controls beside Insights, and geographically linked swipe comparison. Drag the center divider to reveal either layer; both full-size maps share pan, zoom, bearing and pitch, and one zoom control operates both. Each variable retains its own scale, original cell values and export. The full-width map has a persistent upper-left product dock and a top-aligned contextual drawer. The drawer fits its controls and grows when a Family or Feature picker opens, up to the available map height. Long choice lists scroll within the capped drawer. On compact screens, the timeline is hidden while the data selector is open and returns when it closes; the legend remains available. Open appearance controls sit above the timeline so palettes and Advanced options stay clickable. Closing the drawer retains the selected layer and dock; Map only collapses the dock. Unavailable products have an explicit status and hover/focus names. Family and Feature come first, resolution becomes metadata when only one is supported, and grouped pickers include an information button on every feature and comparison data-product row. Information opens without changing the selected layer; the separate Data details section is removed. The shared header shows the active product/metric, Compare, Export and Help. The bottom-left legend identifies the metric, units, native resolution and missing-value key; Appearance opens with palette choices and a collapsed Advanced section for classification, smoothing, opacity, outlines and display z-scores. Insights opens at the upper right with its own default height. The legend stays anchored to the bottom-right map edge, independently of Insights; comparison legends retain the same bottom stack whether Insights is open or closed. Drag its left edge, bottom edge, or lower-left corner to resize; focused edge handles support arrow keys, Shift for larger steps, and Home/End for size limits. Reset size restores the default. Panel size is retained for the session. Legend height and viewport bounds constrain resizing so the legend stays visible. Charts, statistics, and comparison sections reflow as the panel widens. Layer selection remains on the left, and zoom sits beside the Insights trigger. Static products have no monthly axis; recorded survey years and bearings are separate source slices. R8 overlays load at the current map zoom; viewport filtering preserves native cells and never averages them.
 - **Relationships (`#relationships`):** source-backed native feature matrices, pair plots, family pair screening, quality/join details and qualified recorded-Orca response comparisons. See [Relationships guide](docs/relationships.md) and [current QA](docs/qa/relationships.md).
-- **Models (`#models`), Forecasts (`#forecasts`):** consistent Coming soon pages.
+- **Models (`#models`):** right-side Imputation, Seasonal Activity and Spatiotemporal Activity tabs. Imputation opens by default. Seasonal Activity shows study-wide reporting curves. Spatiotemporal Activity shows the native H3 map and cell forecasts. Legacy `#forecasts` links still work.
 
 - **Health:** synthetic coverage calendar, quality flags, join loss, provenance, release comparison, and explicitly simulated empty/error states with retry.
 
@@ -144,7 +408,7 @@ Compare opens symmetric Left and Right product, family and variable selectors. P
 
 Appearance is linked by default, and both legends say that changes apply to both maps. Unlink appearance in setup or either legend to change palette, scale, opacity, outlines, smoothing and z-scores independently. Linking again uses the left map's appearance. Every legend shows its native grid, units and weather date where applicable. Category keys, constant values and empty slices are visible without opening Advanced.
 
-The product rail has a bounded scroll area and an optional product-name view with unavailable-product explanations. Legends stay at the bottom-right map edge, independently of Insights. Timelines are centered in the map view on wide screens and stack above the legend on narrow screens; Insights reserves space above both. Hydrology support notes live behind the legend information icon, available on hover, keyboard focus or tap and dismissed with Escape or outside interaction. Native maps support arrow-key panning and Enter to inspect the center cell, with a visible crosshair and instructions on keyboard focus. In Viewshed, Enter on the same cell or Escape restores the overview. Viewshed's Compare and Export actions remain visible with explanations of unsupported pair operations; they do not regrid pair weights or invent an export contract. See [Features review QA](docs/qa/features-review.md).
+The product rail has a bounded scroll area and an optional product-name view with unavailable-product explanations. Legends stay at the bottom-right map edge, independently of Insights. Timelines are centered in the map view on wide screens and stack above the legend on narrow screens; Insights reserves space above both. Hydrology support notes live behind the legend information icon, available on hover, keyboard focus or tap and dismissed with Escape or outside interaction. Native maps support arrow-key panning and Enter to inspect the center cell, with a visible crosshair and instructions on keyboard focus. In the retained Viewshed pilot, Enter on the same cell or Escape restores the overview. Viewshed's Compare and Export actions remain visible with explanations of unsupported pair operations; they do not regrid pair weights or invent an export contract. See [Features review QA](docs/qa/features-review.md).
 
 ## Shared map timeline
 
@@ -164,7 +428,7 @@ The native range input has a date axis underneath it and a selected-date readout
 
 ## Dataset Insights
 
-Features, including its Viewshed layer, has an **Insights** tab in the upper right. It opens a light, scrollable panel with a histogram, min/max/mean/median, availability counts, a distribution, selected-cell details and source metadata. Layers remains the data selector; changing native resolution, feature, survey year, bearing, score or source updates the panel. Compare mode uses one shared Comparison Insights panel for both active layers, with paired histograms and box plots, a correlation scatter plot, Pearson r, Spearman rho, and native cell-pair counts. Selecting a map cell shows both original values at that H3 key.
+Features, including its retained Viewshed pilot, has an **Insights** tab in the upper right. It opens a light, scrollable panel with a histogram, min/max/mean/median, availability counts, a distribution, selected-cell details and source metadata. Layers remains the data selector; changing native resolution, feature, survey year, bearing, score or source updates the panel. Compare mode uses one shared Comparison Insights panel for both active layers, with paired histograms and box plots, a correlation scatter plot, Pearson r, Spearman rho, and native cell-pair counts. Selecting a map cell shows both original values at that H3 key.
 
 Summaries default to the full active native layer and count each non-null cell equally, independent of map zoom or viewport. Features offers an explicit Full dataset / Visible map scope selector; visible-map summaries include cells whose centres fall within the reported map bounds. This changes the summary only, never the map classification, selected measurement or export. They use original source units, even when the map displays z-scores, logarithmic colors, custom limits or adjusted opacity. The histogram leads the Overview, followed by unit-free summary cards and availability. Distribution details (24 histogram bins and five independent equal-width summary ranges) and source metadata are collapsed by default; constant values have one range. Map cell and location selections update the selected item without opening Insights. The user opens Insights with its button; an already open panel follows the selection, with exact source measurements and an optional detailed source dialog. Categorical products show source-label frequencies, without numeric means. Zero and Boolean false remain available; nulls remain unavailable. Loading, errors and all-null layers show explicit states. No example statistics or source dates from the design reference are used.
 
@@ -172,13 +436,27 @@ Comparison histograms show each layer's share of available cells, with shared fr
 
 When both fields have declared, parseable calendar slices, the panel loads recorded periods and shows paired box plots over time. Source years/dates stay distinct, absent periods remain gaps, and unavailable side/period values show explicit markers. Different time grains are rejected without resampling. Bearing slices are directional, not temporal. Timeline axes remain visible while its shared time window scrolls horizontally by keyboard or touch. Time-series reads use the same checked column/native-support assets as the map, without loading every qualifier for every date.
 
-Selected Features cells retain native H3 identity, coordinates, original values and expandable source qualifiers. Viewshed reuses its scientific inspector, preserving lower/upper estimates, nullable complete scores, conditional support and all-source denominators. This remains local research-pilot information, separate from detection or access. The panel stays open during cell inspection and layer/color changes; Escape closes a local popup first, then Insights, restoring focus. Features keeps zoom and Insights in a persistent upper-right row above the open panel. The Features dock stays upper left; phones keep Insights above the bottom legends and hide the dock while Insights is open. See [Insights QA](docs/qa/insights.md).
+Selected Features cells retain native H3 identity, coordinates, original values and expandable source qualifiers. The retained Viewshed pilot reuses its scientific inspector, preserving lower/upper estimates, nullable complete scores, conditional support and all-source denominators. This remains local research-pilot information, separate from detection or access. The panel stays open during cell inspection and layer/color changes; Escape closes a local popup first, then Insights, restoring focus. Features keeps zoom and Insights in a persistent upper-right row above the open panel. The Features dock stays upper left; phones keep Insights above the bottom legends and hide the dock while Insights is open. See [Insights QA](docs/qa/insights.md).
 
 ## Structure and future integration
 
+The [2026-11-06 architecture review](docs/architecture-review.md) records current
+boundaries, implemented improvements, validation and prioritized remaining work.
+Features loads selected domains on demand. Seascape, Governance, Human and
+Oceanography use independent `/api/datasets/{domain}/catalog` and registered-asset
+routes; the legacy combined catalog remains compatible. Source changes invalidate
+only the affected catalog resources. Pages load as separate JavaScript chunks,
+and shared asset/support caches have retention limits. Source/export/help dialogs,
+comparison controls and native slice selection are reusable components; export
+recipes live in `src/data/layerExport.ts`. The map page delegates
+request lifecycle, feature selection, scale logic and product selection to focused
+hooks, adapters and components. Within-domain cold validation and some complete
+history payloads still need further work; this is local hardening, not a production
+readiness certification.
+
 The [2026-11-01 cleanup record](docs/dead-code-review.md#completed-cleanup--2026-11-01) records the approved removals, test migrations, retained dependencies and current validation.
 
-`src/data/seascape.ts` and `src/data/viewshed.ts` are typed local product adapters. `src/data/demo.ts` supplies Health’s synthetic metadata; deterministic H3/value test samples live in `src/test/demoFixture.ts`. Pages maintain UI state; shared controls, charts and the geographic map live in `src/components`. `MapCanvas` mounts the geographic renderer or its loading/configuration/retry state. Viewshed supplies its clipped overlay to that existing map. Real viewshed scores are static.
+`src/data/seascape.ts` and `src/data/viewshed.ts` are typed local product adapters. `src/data/demo.ts` supplies Health’s synthetic metadata; deterministic H3/value test samples live in `src/test/demoFixture.ts`. Pages maintain UI state; shared controls, charts and the geographic map live in `src/components`. `MapCanvas` mounts the geographic renderer or its loading/configuration/retry state. Regional Viewshed supplies native R7 overlays to that map. The retained pilot supplies clipped overlays. Real viewshed scores are static.
 
 Additional integrations should use typed read-only product adapters. Keep product identity/grain, units, spatial/temporal support, missingness, rights, provenance, and validation status explicit. Add backend filtering and response limits before loading real artifacts. Read only explicitly supplied producer products; do not mutate sibling products, assume the proposed shared manifest is already adopted, or equate this explorer with scientific validation.
 
@@ -216,8 +494,7 @@ interpolation, forward filling or cross-resolution aggregation occurs. Geometry 
 native H3 support. Kelp represents mapped positive evidence; directional bounds are not
 qualified physical fetch. Governance is a research inventory, model-ineligible by default,
 and does not establish current law or exhaustive jurisdiction. Original dataset shapes and attributes are retained once per source under
-`Data/Governance/OriginalData`. Governance has no release directories or public crosswalks. `Data/viewshed` is readiness-only; the Viewshed layer retains its existing,
-explicitly sourced research pilot.
+`Data/Governance/OriginalData`. Governance has no release directories or public crosswalks.
 
 `npm run build` excludes `public/local-data`; development and production preview
 read validated encodings through the local API. Cache publication still requires
@@ -320,7 +597,7 @@ The supplied MarineCast reference guides the light cards, serif wordmark, slim t
 
 The bottom analysis sheet has been removed. Click a native cell to open Selected cell in Insights, then open **Source & quality** for original row qualifiers and provenance. Export creates the full current native layer JSON locally. The rail actions are functional. No account, remote persistence or sharing service is connected.
 
-Current design QA: [design-qa.md](design-qa.md). Data integration evidence: [complete Data map](docs/qa/data-map.md), with earlier [seascape-only QA](docs/qa/seascape-map.md). MapTiler supplies cartography only; local producer-backed caches supply values. Health retains synthetic metadata; Relationships reads validated local products, while Models and Forecasts remain placeholders.
+Current design QA: [design-qa.md](design-qa.md). Data integration evidence: [complete Data map](docs/qa/data-map.md), with earlier [seascape-only QA](docs/qa/seascape-map.md). MapTiler supplies cartography only; local producer-backed caches supply values. Health retains synthetic metadata; Relationships reads validated local products, while Models provides retained imputation and seasonal reporting forecasts.
 
 ## Home artwork
 
@@ -423,8 +700,8 @@ python scripts/meteorology_data.py --prepare --source ../../Data/Meteorology
 Preparation verifies both source checksums, embedded units/schema, every time/H3 key,
 complete daily/hourly support, null counts, finite/domain values and three hourly-to-daily
 reduction days. It writes only the ignored `public/local-data/meteorology/catalog.json`;
-no producer data, downloads or private source cache is changed. See the inspectable
-[readiness notebook](notebooks/meteorology-readiness.ipynb) and [integration QA](docs/qa/meteorology.md).
+no producer data, downloads or private source cache is changed. See
+[integration QA](docs/qa/meteorology.md) for the validation procedure.
 
 The running app validates changed weather products automatically; this export is optional. Set `MARINECAST_DATA_PYTHON` (or the supported `METEOROLOGY_PYTHON` fallback) in `.env.local` to that interpreter. `METEOROLOGY_SOURCE` optionally selects another source directory. Queries read only the selected day and metric from current Parquet row groups; whole multi-year Parquets are never transferred to the browser. Changed inputs invalidate the reader and browser frames automatically. Errors remain visible and retryable. A future hosting environment needs this local server capability; a static-only deployment cannot read local Parquets.
 
@@ -464,7 +741,7 @@ python scripts/human_input.py --human ../../Data/Human
 python -m unittest discover -s scripts -p 'test_human_input.py' -v
 ```
 
-Use a Python runtime with `pyarrow` and `h3`. The current `Data/Human` products are `static.parquet` and `dynamic-calendar.parquet`; the user review note may remain beside them. The adapter accepts final-only v1/v2/v3 receipts, reads embedded dictionaries and verifies each referenced product checksum, native H3 keys and existing browser asset checksums, then
+Use a Python runtime with `pyarrow` and `h3`. The current `Data/Human` products are `static.parquet` and `dynamic-calendar.parquet`, with a checksum-bound catalog and audit in `Data/Human/receipts/<run-id>/`. The adapter reads embedded dictionaries and verifies each referenced product checksum, native H3 keys and existing browser asset checksums, then
 performs exact column readback before activating the local catalog. Existing assets
 are reused, so retain their snapshot directories. Full flat preparation also accepts
 `--human <study-directory>`. Human source products are read only. The browser cache
@@ -800,6 +1077,7 @@ for native-date history, as-of discharge date and reference support. Warmup/gaps
 remain unavailable; historical operational availability is unknown and these
 research metrics are model-ineligible. See [Hydrology QA](docs/qa/hydrology.md).
 
-**Oceanography** offers Sea surface temperature (native R6) and Chlorophyll
-(native R5) for July 1–3, 2024. Select a date and click a cell for the delivered
-value; missing estimates remain unavailable. See [Oceanography QA](docs/qa/oceanography.md).
+**Oceanography** displays each verified product on its native grid and recorded dates.
+LiveOcean surface salinity, dissolved oxygen and nitrate use native R6 and the producer's
+2013–2024 daily noon labels for the 71-hour Godin filter. Select a date and click a cell
+for the delivered value. Missing estimates remain unavailable. See [Oceanography QA](docs/qa/oceanography.md).

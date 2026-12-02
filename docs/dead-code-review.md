@@ -1,5 +1,20 @@
 # Dead code investigation — 2026-11-01
 
+## Viewshed follow-up — 2026-11-05
+
+Traced the regional delivery reader and retained pilot from the Features route through the
+shared map and FastAPI service. Removed 71 CSS rules for retired Viewshed controls and narrowed
+four mixed selectors to their live classes. Removed the unused pilot header callback and an
+obsolete Viewshed warning from the legacy Seascape exporter. Added source documentation for
+regional snapshots, modeled-pair means, and native R7 pair lookups.
+
+The delivery now uses `Data/Viewshed`. The Explorer still recognizes an older lowercase
+directory on an alternate Data root when the canonical directory is absent. Prepared pilot
+caches and same-origin API routes use their existing lowercase names. Chromium verified both
+regional roles and the pilot fallback after the cleanup. See [regional Viewshed QA](qa/viewshed-regional.md).
+
+## Original investigation
+
 **Completed after user approval.** The investigation below is the pre-cleanup
 snapshot. See [completed cleanup](#completed-cleanup--2026-11-01) for implementation,
 test migration and current validation; its proposal hashes intentionally describe

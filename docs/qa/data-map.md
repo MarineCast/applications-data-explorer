@@ -61,8 +61,7 @@ Evidence: `/private/tmp/marinecast-map-cache-readback.json`, with the independen
   legends and year/bearing selections. Changing a variable retains its chosen year/bearing. Inspection/export follow the selected comparison side.
 - Local JSON export preserves original numbers, strings, booleans, nulls, qualifiers, native H3 IDs,
   source hashes and selected year/bearing. Category codes used for color lookup are not exported.
-- `Data/viewshed` remains readiness-only. Its absent metrics are identified in Layers; the separate
-  Viewshed page retains its explicitly sourced existing research pilot.
+- For current `Data/Viewshed` delivery and layer behavior, see [regional Viewshed QA](viewshed-regional.md).
 
 ## Browser evidence
 

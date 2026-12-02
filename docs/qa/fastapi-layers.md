@@ -1,5 +1,15 @@
 # FastAPI layer service — 2026-10-25
 
+## Current follow-up — 2026-11-06
+
+The [architecture review](../architecture-review.md) documents dataset-scoped
+routes, on-demand frontend loading, bounded client caches and current checks.
+The measurements and test counts below are the historical 2026-10-25 baseline;
+they are not current performance evidence. The legacy combined route remains
+compatible, while Features uses the new isolated routes for its four native
+catalog domains. Seascape now additionally resolves selected metric/slice assets;
+see [selected-loading QA](selected-loading.md) for the current contract and timings.
+
 ## Implementation
 
 `scripts/data_api.py` serves Features layers and the existing Relationships API

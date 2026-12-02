@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import h3
@@ -62,6 +63,32 @@ class LiveDataTests(unittest.TestCase):
         self.assertEqual(self.values(final), [None, 11.])
         self.assertNotIn('NEW_MEASUREMENT', final['products']['seascape-population-static-r6']['columns'])
         self.assertLessEqual(len(list(self.reader.directory.glob('seascape-*'))), 2)
+
+    def test_relationships_catalog_and_selected_values_use_no_browser_assets(self):
+        from relationships import AnalysisError, Relationships
+        from relationships_api import AnalysisQuery
+        from datetime import datetime
+        path = self.source/'population-r6-static.parquet'
+        table = pq.read_table(path)
+        pq.write_table(table.append_column('STATUS_TIME', pa.array([datetime(2025, 1, 1, 13), None])), path)
+        service = Relationships(self.root/'Data', self.public, self.root/'study.json')
+        self.addCleanup(service.close)
+        # Browser encoding and analytical joins have independent row budgets.
+        with patch('seascape_store.MAX_ROWS', 1):
+            field = service.catalog()['fields'][0]
+        self.assertIsNone(field['unsupported'])
+        query = AnalysisQuery(variables=[field['key']]).model_dump()
+        bindings = service.plan(query)['bindings']
+        result = service.analyze({**query, 'bindings': bindings})
+        quality = result['quality'][field['key']]
+        self.assertEqual(quality['sourceNull'], 1)
+        self.assertEqual(quality['qualifiers'], {'STATUS_TIME': {'2025-01-01T13:00:00': 1}})
+        self.assertEqual(result['cohort']['unionRows'], 2)
+        self.assertFalse(any(path.is_file() for path in service.reader.directory.rglob('*')))
+        self.write([3., 0.])
+        with self.assertRaisesRegex(AnalysisError, 'Sources changed'):
+            service.analyze({**query, 'bindings': bindings})
+        self.assertEqual(service.analyze(query)['quality'][field['key']]['sourceNull'], 0)
 
     def test_review_notes_do_not_block_catalog_or_change_source_values(self):
         before = self.reader.base()
@@ -147,7 +174,7 @@ class LiveDataTests(unittest.TestCase):
         fallback = self.public/'viewshed'; fallback.mkdir()
         (fallback/'catalog.json').write_text('{}')
         before = source.version('viewshed')
-        delivered = self.root/'Data/viewshed'; delivered.mkdir()
+        delivered = self.root/'Data/Viewshed'; delivered.mkdir()
         (delivered/'runtime.json').write_text('{}')
         self.assertEqual(source.root('viewshed'), delivered)
         self.assertNotEqual(source.version('viewshed'), before)

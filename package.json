@@ -7,6 +7,7 @@
     "dev": "node scripts/serve.mjs dev",
     "dev:frontend": "vite --host 127.0.0.1",
     "backend": "node scripts/serve.mjs backend",
+    "test:python": "python3 -m unittest discover -s scripts -p 'test_*.py'",
     "test:api": "python3 -m unittest discover -s scripts -p 'test_data_api.py'",
     "test:relationships": "python3 -m unittest discover -s scripts -p 'test_relationships*.py'",
     "build": "tsc -b && vite build",

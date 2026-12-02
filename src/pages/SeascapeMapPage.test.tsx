@@ -30,6 +30,7 @@ vi.mock("../data/orca", async (importOriginal) => ({...(await importOriginal<typ
 vi.mock("../data/seascape", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../data/seascape")>()),
   loadSeascapeCatalog: vi.fn(),
+  loadDatasetCatalog: vi.fn(),
   loadSeascapeLayer: vi.fn(),
 }));
 const feature = (id: string, resolution: 6 | 8): SeascapeFeature => ({
@@ -106,7 +107,12 @@ async function openSelectedInsights(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Insights" }));
   expect(screen.getByLabelText("Dataset insights")).toBeInTheDocument();
 }
-beforeEach(()=>{vi.mocked(influenceData.loadRiverInfluence).mockResolvedValue(undefined);vi.mocked(hydrologyData.loadHydrologyData).mockResolvedValue(undefined);vi.mocked(orcaData.loadOrcaData).mockResolvedValue(undefined);});
+beforeEach(()=>{
+vi.mocked(seascapeData.loadDatasetCatalog).mockImplementation(async domain => {
+  const all = await loadSeascapeCatalog();
+  return { ...all, features: all.features.filter(f => f.dataset === domain),
+    datasets: { [domain]: all.datasets?.[domain] ?? {name:domain[0].toUpperCase()+domain.slice(1),release:"fixture",status:"fixture",limitations:"fixture"} } };
+});vi.mocked(influenceData.loadRiverInfluence).mockResolvedValue(undefined);vi.mocked(hydrologyData.loadHydrologyData).mockResolvedValue(undefined);vi.mocked(orcaData.loadOrcaData).mockResolvedValue(undefined);});
 afterEach(() => {
   vi.restoreAllMocks();
   vi.resetAllMocks();
@@ -189,7 +195,7 @@ describe("source-backed map interactions", () => {
       await user.click(screen.getAllByRole("button", {name: `Inspect cell ${id}`})[side]);
       if (!screen.queryByLabelText("Dataset insights")) await user.click(screen.getByRole("button", {name: "Insights"}));
       await user.click(screen.getByRole("button", {name: "Source & quality"}));
-      const details = screen.getByRole("dialog", {name: "Source & quality"});
+      const details = await screen.findByRole("dialog", {name: "Source & quality"});
       expect(details).toHaveTextContent(variable);
       expect(details).toHaveTextContent(`Survey year: ${year}`);
       expect(details).toHaveTextContent(`Exact stored value ${value}`);
@@ -222,7 +228,7 @@ describe("source-backed map interactions", () => {
     expect(screen.getByRole("button", { name: "Insights" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Compare" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Seascape layers" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Seascape layers" })).toHaveAttribute("aria-disabled", "false");
     expect(screen.getByText("Loading layer…")).toBeInTheDocument();
     expect(screen.queryByText("Loading local Data catalog…")).not.toBeInTheDocument();
     expect(map!.querySelectorAll(".hex-cell")).toHaveLength(0);
@@ -359,9 +365,9 @@ describe("source-backed map interactions", () => {
     await screen.findByRole("region", { name: "Map legend" });
     await user.click(screen.getByRole("button", { name: "Human layers" }));
     expect(screen.getByText("H3 R7", { selector: "strong" })).toBeInTheDocument();
-    expect(loadSeascapeLayer).toHaveBeenLastCalledWith(expect.anything(), collected, undefined);
+    expect(loadSeascapeLayer).toHaveBeenLastCalledWith(expect.anything(), collected, undefined, expect.objectContaining({ details: false }));
     await chooseFeature(user, density.id);
-    expect(loadSeascapeLayer).toHaveBeenLastCalledWith(expect.anything(), density, undefined);
+    expect(loadSeascapeLayer).toHaveBeenLastCalledWith(expect.anything(), density, undefined, expect.objectContaining({ details: false }));
     expect(await screen.findByRole("region", { name: "Map legend" })).toHaveTextContent("persons/km2");
   });
 
@@ -438,7 +444,7 @@ describe("source-backed map interactions", () => {
     const user = userEvent.setup();
     render(<SeascapeMapPage />);
     await screen.findByRole("navigation", { name: "Data domains" });
-    expect(screen.getByRole("button", { name: "Meteorology layers" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Meteorology layers" })).toHaveAttribute("aria-disabled", "false");
     await user.click(await screen.findByRole("button", { name: "Governance layers" }));
     expect(screen.getByRole("heading", { name: "Governance" })).toBeVisible();
     expect(screen.queryByLabelText("Native H3 resolution")).not.toBeInTheDocument();
@@ -706,7 +712,7 @@ describe("source-backed map interactions", () => {
       screen.getByRole("button", { name: "Close source & quality" }),
     );
     await user.click(screen.getByRole("button", { name: "Export" }));
-    expect(screen.getByRole("dialog", { name: "Export local layer" })).toHaveTextContent("BATHYMETRY_LOCAL_ANOMALY");
+    expect(await screen.findByRole("dialog", { name: "Export local layer" })).toHaveTextContent("BATHYMETRY_LOCAL_ANOMALY");
     await user.click(screen.getByRole("button", { name: "Close export local layer" }));
     await user.click(within(rightLegend).getByRole("button", { name: "Right map color options" }));
     await user.click(screen.getByText("Advanced"));
@@ -868,7 +874,7 @@ describe("source-backed map interactions", () => {
     await user.keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Color options" })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Map help" }));
-    const help = screen.getByRole("dialog", { name: "Explore the data atlas" });
+    const help = await screen.findByRole("dialog", { name: "Explore the data atlas" });
     expect(within(help).getByRole("link", { name: "© MapTiler" })).toBeVisible();
   });
   it("keeps source diagnostics in one bottom warning and recovers on retry without remounting the map", async () => {
@@ -889,16 +895,16 @@ describe("source-backed map interactions", () => {
     expect(warning.querySelector("details")).not.toHaveAttribute("open");
     await user.click(within(warning).getByText("Details", { exact: true }));
     expect(warning.querySelector("details")).toHaveAttribute("open");
-    expect(warning).toHaveTextContent("Influence source changed; rebuild the configured influence product");
-    expect(warning).toHaveTextContent("Retained Hydrology product unavailable");
+    expect(influenceData.loadRiverInfluence).not.toHaveBeenCalled();
+    expect(hydrologyData.loadHydrologyData).not.toHaveBeenCalled();
     expect(warning).toHaveTextContent("No retained survey product");
     expect(screen.queryByText(/^Hydrology unavailable:/)).not.toBeInTheDocument();
     expect(view.container.querySelector(".maps .map-canvas")).toBe(map);
     await user.click(within(warning).getByRole("button", { name: "Retry sources" }));
     await waitFor(() => expect(screen.queryByRole("alert", { name: "Source availability warning" })).not.toBeInTheDocument());
     expect(view.container.querySelector(".maps .map-canvas")).toBe(map);
-    expect(influenceData.loadRiverInfluence).toHaveBeenCalledTimes(2);
-    expect(hydrologyData.loadHydrologyData).toHaveBeenCalledTimes(2);
+    expect(influenceData.loadRiverInfluence).not.toHaveBeenCalled();
+    expect(hydrologyData.loadHydrologyData).not.toHaveBeenCalled();
   });
   it("fails visibly when source loading fails and retries without synthetic fallback", async () => {
     vi.mocked(loadSeascapeCatalog).mockRejectedValueOnce(
@@ -1319,15 +1325,15 @@ it("switches Oceanography metrics on their native grids and preserves the select
   await user.click(await screen.findByRole("button",{name:"Oceanography layers"}));
   await user.click(await screen.findByRole("button",{name:"Feature"}));
   await user.click(await screen.findByRole("button",{name:"Select Chlorophyll"}));
-  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"chlorophyll_mg_m3",resolution:5}),undefined));
+  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"chlorophyll_mg_m3",resolution:5}),undefined,expect.objectContaining({ details: false })));
   fireEvent.change(screen.getByRole("slider",{name:"Oceanography date"}),{target:{value:"1"}});
-  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"chlorophyll_mg_m3",resolution:5}),"2024-07-02"));
+  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"chlorophyll_mg_m3",resolution:5}),"2024-07-02",expect.objectContaining({ details: false })));
   fireEvent.change(screen.getByRole("slider",{name:"Oceanography date"}),{target:{value:"2"}});
-  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"chlorophyll_mg_m3",resolution:5}),"2026-10-25"));
+  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"chlorophyll_mg_m3",resolution:5}),"2026-10-25",expect.objectContaining({ details: false })));
   expect(await screen.findByText("No qualified values on this date · unavailable, not zero · no date substitution")).toBeInTheDocument();
   await user.click(screen.getByRole("button",{name:"Feature"}));
   await user.click(await screen.findByRole("button",{name:"Select Eastward current · HYCOM (0 m)"}));
-  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"hycom__current_east_m_s",resolution:5}),"2024-07-02"));
+  await waitFor(()=>expect(loadSeascapeLayer).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:"hycom__current_east_m_s",resolution:5}),"2024-07-02",expect.objectContaining({ details: false })));
   expect(screen.getByText("Date switched to 2024-07-02; this product covers 2024-07-02–2024-07-02.")).toBeInTheDocument();
 });
 
@@ -1340,4 +1346,26 @@ it("opens the independent measured temperature station from the actual-location 
  expect(screen.getByText("Unavailable on this date")).toBeInTheDocument();
  await user.click(screen.getByRole("button",{name:/Latest reported observation/}));expect(screen.getByText("16.1 °C · reported daily mean")).toBeInTheDocument();
  await user.click(screen.getByRole("button",{name:"Close station water temperature"}));expect(screen.queryByRole("dialog",{name:"Station water temperature"})).not.toBeInTheDocument();
+});
+
+it("waits for an open inspector or export before loading row qualifiers", async () => {
+  const user = userEvent.setup();
+  vi.mocked(loadSeascapeCatalog).mockResolvedValue(catalog);
+  let finishDetails: (layer: SeascapeLayer) => void = () => {};
+  vi.mocked(loadSeascapeLayer).mockImplementation(async (_, field, _slice, options) => {
+    if (options?.details) return new Promise(resolve => { finishDetails = resolve; });
+    return { ...nativeLayer(field), qualifiers: {}, qualifiersPending: true };
+  });
+  render(<SeascapeMapPage />);
+  await user.click(await screen.findByRole("button", { name: `Inspect cell ${latLngToCell(48.45, -123.5, 6)}` }));
+  expect(vi.mocked(loadSeascapeLayer).mock.calls.some(call => call[3]?.details)).toBe(false);
+  await openSelectedInsights(user);
+  expect(screen.getByText("Loading original row qualifiers…")).toBeInTheDocument();
+  expect(vi.mocked(loadSeascapeLayer).mock.calls.some(call => call[3]?.details)).toBe(true);
+  expect(screen.getByRole("region", { name: "Map legend" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Export" }));
+  const dialog = await screen.findByRole("dialog", { name: "Export local layer" });
+  expect(within(dialog).getByRole("button", { name: "Download layer JSON" })).toBeDisabled();
+  await act(async () => finishDetails({ ...nativeLayer(catalog.features[0]), qualifiersPending: false }));
+  expect(within(dialog).getByRole("button", { name: "Download layer JSON" })).toBeEnabled();
 });

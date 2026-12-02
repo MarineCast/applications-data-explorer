@@ -1,27 +1,36 @@
+import { FeatureComparisonBar, FeatureComparisonSetup } from "../components/FeatureComparisonControls";
+import NativeSlicePicker from "../components/NativeSlicePicker";
+import FeatureDetailsStatus from "../components/FeatureDetailsStatus";
+import { downloadLayer, nativeLayerExport, originalValue, sourceGeometryExport } from "../data/layerExport";
+import DatasetProductPicker from "../components/DatasetProductPicker";
+import { displayScale, isDepth } from "../data/layerScale";
+import { selectFeature } from "../data/featureSelection";
 import TideEventInsights from "../components/TideEventInsights";
 import StationTemperaturePanel from "../components/StationTemperaturePanel";
-import { savedVesselRouting, vesselRoutingRecorded } from "../data/vesselRouting";
+import { vesselRoutingRecorded } from "../data/vesselRouting";
 import { savedPortFeature } from "../data/humanPorts";
-import { isPercentCoverage, savedConservation } from "../data/marineConservation";
-import { savedWaterAssignment, waterAssignmentFamily, geographicWaterColors, internationalBoundaryColumn } from "../data/waterAssignments";
+import { isPercentCoverage } from "../data/marineConservation";
+import { waterAssignmentFamily, internationalBoundaryColumn } from "../data/waterAssignments";
 import GovernanceOverview from "../components/GovernanceOverview";
 import SourceWarning from "../components/SourceWarning";
 import WarningNotice from "../components/WarningNotice";
 import { MapWarningsProvider, MapWarningsRegion } from "../components/MapWarnings";
 import {filterCategoryLayer} from "../data/categoryVisibility";
+import useFeatureLayer from "../hooks/useFeatureLayer";
+import { datasetNames, datasetRegistry } from "../data/datasetRegistry";
 import useFeatureCatalog from "../hooks/useFeatureCatalog";
 import useComparisonAppearance from "../hooks/useComparisonAppearance";
 import {HumanGeometryLegend,HumanGeometryInspector,HumanGeometryOverview,HumanGeometryPopup} from "../components/HumanGeometryControls";
-import {defaultHumanFilter,filteredHumanRecords,humanVisibleFeatures} from "../data/humanGeometry";
+import {defaultHumanFilter,filteredHumanRecords} from "../data/humanGeometry";
 import type {HumanGeometryFilter,HumanGeometryView} from "../data/humanGeometry";
 import {RiverInfluenceSettings,RiverInfluenceInsights} from "../components/RiverInfluenceControls";
-import {riverInfluenceLayer,defaultInfluenceSettings,isRiverInfluenceFeature,riverInfluenceDatasetInfo} from "../data/riverInfluence";
+import {defaultInfluenceSettings,isRiverInfluenceFeature,riverInfluenceDatasetInfo} from "../data/riverInfluence";
 import type {InfluenceSettings} from "../data/riverInfluence";
 import HydrologyHistory from "../components/HydrologyHistory";
 import OceanHistory from "../components/OceanHistory";
 import HumanCalendar from "../components/HumanCalendar";
 import HumanPopulationInsights, { HumanPopulationCoverage } from "../components/HumanPopulationInsights";
-import { populationSupport, populationScaleValues, samePopulationQuantity, populationLegendContext } from "../data/humanPopulation";
+import { populationSupport, samePopulationQuantity, populationLegendContext } from "../data/humanPopulation";
 import { hydrologyLayer, hydrologyCaveat } from "../data/hydrology";
 import type { HydrologyMetricId } from "../data/hydrology";
 import { HydrologyLegend, HydrologyOverview } from "../components/HydrologyControls";
@@ -32,21 +41,14 @@ import { OrcaControls, OrcaTimeline, OrcaPointLegend, OrcaDemography, OrcaOvervi
 import OrcaInspector, { OrcaSourceCoverage } from "../components/OrcaInspector";
 import CategoricalCellPopup from "../components/CategoricalCellPopup";
 import GovernanceMembershipInspector from "../components/GovernanceMembershipInspector";
-import { membershipCategoryScale } from "../data/governancePatterns";
 import type { ViewshedMapProps } from "../data/viewshedMap";
-import ViewshedLayer from "../components/ViewshedLayer";
+import type { RegionalMap } from "../components/RegionalViewshedLayer";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Layers3,
-  ChevronLeft,
-  ChevronRight,
-  Check,
   Download,
-  Copy,
   GitCompareArrows,
-  ArrowLeftRight,
-  Pencil,
   CircleHelp,
   X,
 } from "lucide-react";
@@ -55,12 +57,8 @@ import MapSwipeCompare from "../components/MapSwipeCompare";
 import { createMapCameraLink } from "../data/mapCamera";
 import MapLegend from "../components/MapLegend";
 import DataDomainDock from "../components/DataDomainDock";
-import SourcePicker from "../components/SourcePicker";
 import { tribalAreaColumn, tribalAssignmentColumn } from "../data/tribalAreas";
 import { refugePercent } from "../data/wildlifeRefuges";
-import { savedCriticalHabitat } from "../data/criticalHabitat";
-import { savedExclusionZone } from "../data/exclusionZones";
-import { managementAreaCountColumn } from "../data/managementAreas";
 import { featureDisplayName } from "../data/sourcePicker";
 import FamilyFeaturePicker from "../components/FamilyFeaturePicker";
 import TimelineControls from "../components/TimelineControls";
@@ -70,115 +68,24 @@ import { loadMeteorologyLayer } from "../data/meteorology";
 import DatasetInsights from "../components/DatasetInsights";
 import type { InsightDataset } from "../components/DatasetInsights";
 import { useComparisonTimeline } from "../components/useComparisonTimeline";
-import AtlasDialog from "../components/AtlasDialog";
-import { createColorScale, createCategoryScale, palettes } from "../data/colorScale";
+import { createColorScale, palettes } from "../data/colorScale";
 import { standardizeLayer } from "../data/standardize";
-import type { MapBounds, MapLayer } from "../data/map";
-import type { PaletteId, ScaleMode } from "../data/colorScale";
+import type { MapBounds } from "../data/map";
+
 import type { Cell } from "../data/map";
 import {
-  loadSeascapeLayer,
   sourceValue,
 } from "../data/seascape";
 import type {
   NativeResolution,
-  SeascapeCatalog,
   SeascapeFeature,
   SeascapeLayer,
 } from "../data/seascape";
-import { savedRegionalBoundary } from "../data/regionalBoundaries";
-import { savedCoastGuard } from "../data/coastGuard";
-function isDepth(feature?: SeascapeFeature) {
-  return feature?.measurement?.quantity === "depth" && feature.unit === "m" && feature.measurement.positiveDirection === "down";
-}
-function displayScale(layer: MapLayer | undefined, field: SeascapeFeature | undefined, palette: PaletteId, mode: ScaleMode | undefined, standardized: boolean) {
-  if (!layer) return undefined;
-  if (layer.categoryMemberships) {
-    const scale = membershipCategoryScale(layer, palette);
-    return waterAssignmentFamily(field?.column) ? { ...scale, colors: geographicWaterColors.slice(0, layer.categories?.length ?? 0) } : scale;
-  }
-  if (field?.tideEvents) return {...createCategoryScale(layer.values,layer.categories??[],palette),colors:["#287f9d"]};
-  if (layer.categories) return createCategoryScale(layer.values, layer.categories, palette);
-  const effectiveMode = !mode || mode === "depth" ? isDepth(field) && !standardized ? "depth" : "equal" : mode;
-  if ((field?.dataset === "oceanography" || field?.dataset === "meteorology" || field?.dataset === "hydrology"&&!isRiverInfluenceFeature(field)) && !standardized && effectiveMode !== "quantile") {
-    const extent = Math.max(...layer.range.map(Math.abs));
-    const range = field.signed ? [-extent, extent] : field.circular ? [0, 360] : layer.range;
-    const fixed = createColorScale(new Map([["min", range[0]], ["max", range[1]]]), field.signed && palette === "ocean" ? "balance" : palette, effectiveMode);
-    return { ...fixed, count: [...layer.values.values()].filter(value => value !== null).length };
-  }
-  const populationValues = !standardized && field?.dataset === "human" ? populationScaleValues(layer as SeascapeLayer) : undefined;
-  const scale = createColorScale(populationValues ?? layer.values, palette, effectiveMode);
-  return populationValues ? { ...scale, count: [...layer.values.values()].filter(value => value !== null && Number.isFinite(value)).length } : scale;
-}
+const ViewshedLayer = lazy(() => import("../components/ViewshedLayer"));
+const FeatureSourceDialog = lazy(() => import("../components/FeatureSourceDialog"));
+const FeatureExportDialog = lazy(() => import("../components/FeatureExportDialog"));
+const FeatureHelpDialog = lazy(() => import("../components/FeatureHelpDialog"));
 
-// Flat products retain their namespaced source columns; legacy aliases remain supported.
-function selectFeature(catalog: SeascapeCatalog | undefined, resolution: NativeResolution, dataset: string, preferred = "BATHYMETRY") {
-  const migratedPort = dataset === "governance" ? savedPortFeature(catalog?.features ?? [], preferred) : undefined;
-  if (migratedPort) return migratedPort;
-  const candidates = catalog?.features.filter(f => f.resolution === resolution && (f.dataset ?? "seascape") === dataset) ?? [];
-  const aliases: Record<string, string> = {
-    BATHYMETRY: "BATHYMETRY__BATHYMETRY",
-    BATHYMETRY_LOCAL_ANOMALY: "WATERGRAPH_ANOMALY__BATHYMETRY_LOCAL_ANOMALY",
-  };
-  return candidates.find(f => f.id === preferred) ??
-    (dataset === "governance" ? savedCriticalHabitat(candidates, preferred) : undefined) ??
-    (dataset === "governance" ? savedExclusionZone(candidates, preferred) : undefined) ??
-    (dataset === "governance" ? savedVesselRouting(candidates, preferred) : undefined) ??
-    (dataset === "governance" ? savedConservation(candidates, preferred) : undefined) ??
-    (dataset === "governance" ? savedCoastGuard(candidates, preferred) : undefined) ??
-    (dataset === "governance" ? savedRegionalBoundary(candidates, preferred) : undefined) ??
-    (dataset === "governance" ? savedWaterAssignment(candidates, preferred) : undefined) ??
-    candidates.find(f => dataset === "governance" && /^GOVERNANCE__(?:dynamic__)?tribal_first_nations_areas__/.test(preferred) && f.column === (preferred.endsWith("__feature_memberships_v1") ? tribalAssignmentColumn : tribalAreaColumn)) ??
-    candidates.find(f => dataset === "governance" && /^GOVERNANCE__(?:dynamic__)?wildlife_refuges__/.test(preferred) && f.column === "wildlife_refuges__recorded_feature_count") ??
-    candidates.find(f => dataset === "governance" && /^GOVERNANCE__(?:dynamic__)?management_areas__/.test(preferred) && (f.column ?? f.id.replace(/^GOVERNANCE__(?:dynamic__)?/, "")) === managementAreaCountColumn) ??
-    candidates.find(f => f.productId === `seascape-bathymetry-static-r${resolution}` && f.column === aliases[preferred]) ??
-    candidates.find(f => dataset === "human" && f.column === "population_within_100km_collected") ??
-    candidates.find(f => f.id === "BATHYMETRY" || (f.productId === `seascape-bathymetry-static-r${resolution}` && f.column === aliases.BATHYMETRY)) ??
-    candidates.find(f => f.available > 0 && f.kind !== "categorical" && f.range[0] !== f.range[1] && !/quality|context|processing/.test(f.role) && !/status|qualification/i.test(f.name) && (dataset !== "governance" || !/count/i.test(f.name))) ??
-    candidates.find(f => f.available > 0 && f.kind !== "categorical" && !/quality|context|processing/.test(f.role)) ?? candidates.find(f => f.available > 0) ?? candidates[0];
-}
-function useLayer(
-  catalog: SeascapeCatalog | undefined,
-  field: SeascapeFeature | undefined,
-  slice?: string,
-) {
-  const [state, setState] = useState<{
-    layer?: SeascapeLayer;
-    error?: string;
-    field?: SeascapeFeature;
-    slice?: string;
-  }>({});
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    if (catalog && field)
-      (isRiverInfluenceFeature(field) ? Promise.resolve().then(()=>riverInfluenceLayer(catalog,field,slice?JSON.parse(slice):undefined)) : field.dataset === "meteorology" ? loadMeteorologyLayer(catalog, field, slice, controller.signal) : loadSeascapeLayer(catalog, field, slice))
-        .then((layer) => {
-          if (active) setState({ layer, field, slice });
-        })
-        .catch((error) => {
-          if (active && !controller.signal.aborted) setState({ error: String(error.message), field, slice });
-        });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [catalog, field, slice, attempt]);
-  const current = state.layer?.field === field && state.slice === slice;
-  const failed = state.field === field && state.slice === slice ? state.error : undefined;
-  return {
-    // Preserve the basemap between weather frames. Its legend keeps the displayed
-    // day's date until the requested complete native frame replaces it atomically.
-    layer: current || (field?.dataset === "meteorology" && state.layer?.field === field) ? state.layer : undefined,
-    loading: Boolean(catalog && field && !current && !failed),
-    error: failed,
-    retry: () => {
-      setState({});
-      setAttempt((a) => a + 1);
-    },
-  };
-}
 function metric(value: number | null | undefined, unit: string, precision = 7) {
   return value == null
     ? "Unavailable"
@@ -186,6 +93,7 @@ function metric(value: number | null | undefined, unit: string, precision = 7) {
 }
 export default function SeascapeMapPage({ headerHost, initialDomain }: { headerHost?: HTMLElement | null; initialDomain?: string }) {
   const [viewshedOverlay, setViewshedOverlay] = useState<ViewshedMapProps>();
+  const [regionalViewshed, setRegionalViewshed] = useState<RegionalMap>();
   const [viewshedActive, setViewshedActive] = useState(initialDomain === "viewshed");
   const [hydrologyDay, setHydrologyDay] = useState<string>();
   const [temperatureStation, setTemperatureStation] = useState<string>();
@@ -196,16 +104,17 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
   const [rightOrcaState, setRightOrcaState] = useState<OrcaState>(defaultOrcaState);
   const [selectedEvent, setSelectedEvent] = useState<{id:string;right:boolean}>();
   const [attempt, setAttempt] = useState(0);
-  const {catalog, errors: catalogErrors} = useFeatureCatalog(attempt);
-  const {base:error} = catalogErrors;
-  const sourceNames = { base: 'Local data', meteorology: 'Meteorology', orca: 'Orca', hydrology: 'Hydrology', riverInfluence: 'River influence' };
+  const [dataset, setDataset] = useState("seascape");
+  const [otherDataset, setOtherDataset] = useState("seascape");
+  const [compare, setCompare] = useState(false);
+  const {catalog, errors: catalogErrors, loading: catalogLoading} = useFeatureCatalog(attempt, viewshedActive ? [] : [dataset, ...(compare ? [otherDataset] : [])]);
+  const error = catalogErrors[dataset];
+  const sourceNames = { ...datasetNames, riverInfluence: 'River influence' };
   const sourceIssues = [
     ...Object.entries(catalogErrors).flatMap(([domain, message]) => message ? [{ name: sourceNames[domain as keyof typeof sourceNames], message }] : []),
     ...(catalog?.unavailableProducts ?? []).map(source => ({ name: source.name, message: source.reason })),
   ];
   const [resolution, setResolution] = useState<NativeResolution>(6);
-  const [dataset, setDataset] = useState("seascape");
-  const [otherDataset, setOtherDataset] = useState("seascape");
   const [slice, setSlice] = useState<string>();
   const [otherSlice, setOtherSlice] = useState<string>();
   const [id, setId] = useState("BATHYMETRY");
@@ -216,13 +125,8 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
   const [leftBounds, setLeftBounds] = useState<MapBounds>();
   const [rightBounds, setRightBounds] = useState<MapBounds>();
 
-  const [compare, setCompare] = useState(false);
   const [comparisonSetup, setComparisonSetup] = useState(false);
   const [comparisonFocus, setComparisonFocus] = useState<"left" | "right">();
-  const comparisonSetupRoot = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (comparisonSetup && comparisonFocus) comparisonSetupRoot.current?.querySelector<HTMLButtonElement>(`button[aria-label="${comparisonFocus === "right" ? "Right" : "Left"} map feature"]`)?.focus();
-  }, [comparisonSetup, comparisonFocus]);
   const [selectionNotice, setSelectionNotice] = useState("");
   const appearanceState = useComparisonAppearance();
   const { left: appearance, right: rightStyle, linked: linkedAppearance, link: changeAppearanceLink } = appearanceState;
@@ -282,7 +186,6 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
   const setLeftLegendOpen = useCallback((open: boolean) => setLegendOpen(open ? "left" : undefined), [setLegendOpen]);
   const setRightLegendOpen = useCallback((open: boolean) => setLegendOpen(open ? "right" : undefined), [setLegendOpen]);
   const [exportSide, setExportSide] = useState<"left" | "right">("left");
-  const [copied, setCopied] = useState<string>();
   const field = selectFeature(catalog, resolution, dataset, id);
   const otherField = compare
     ? selectFeature(catalog, resolution, otherDataset, otherId)
@@ -307,7 +210,11 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
   const rightPeriods = useMemo(() => orca ? orcaPeriods(orca, rightOrcaState.granularity) : [], [orca, rightOrcaState.granularity]);
   const rightOrcaFrame = useMemo(() => orca ? filterOrcaFrame(orca, rightOrcaState, currentOrcaPeriod(rightPeriods, rightOrcaState.anchor)) : undefined, [orca, rightOrcaState, rightPeriods]);
   const leftOrca=field?.dataset==="marine-mammals",rightOrca=otherField?.dataset==="marine-mammals";
-  const leftAsync=useLayer(catalog,leftOrca||leftHydro?undefined:field,leftInfluence?JSON.stringify(influenceLeft):slice),rightAsync=useLayer(catalog,rightOrca||rightHydro?undefined:otherField,rightInfluence?JSON.stringify(influenceRight):otherSlice);
+  const detailSide = dialog === "export" ? exportSide : selected?.right ? "right" : "left";
+  const leftDetails = Boolean(selected && insightsOpen || (dialog === "export" || dialog === "source") && detailSide === "left");
+  const rightDetails = Boolean(compare && (selected && insightsOpen || (dialog === "export" || dialog === "source") && detailSide === "right"));
+  const leftAsync = useFeatureLayer(catalog, leftOrca || leftHydro ? undefined : field, leftInfluence ? JSON.stringify(influenceLeft) : slice, leftDetails);
+  const rightAsync = useFeatureLayer(catalog, rightOrca || rightHydro ? undefined : otherField, rightInfluence ? JSON.stringify(influenceRight) : otherSlice, rightDetails);
   const leftOrcaLayer=useMemo(()=>catalog&&field&&leftOrca&&orcaFrame?orcaCountLayer(catalog,field,orcaFrame):undefined,[catalog,field,leftOrca,orcaFrame]);
   const rightOrcaLayer=useMemo(()=>catalog&&otherField&&rightOrca&&rightOrcaFrame?orcaCountLayer(catalog,otherField,rightOrcaFrame):undefined,[catalog,otherField,rightOrca,rightOrcaFrame]);
   const left=leftOrca?{...leftAsync,layer:leftOrcaLayer,loading:false,error:undefined}:leftHydro?{...leftAsync,layer:leftHydroLayer,loading:false,error:undefined}:leftAsync;
@@ -376,8 +283,8 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
   const currentStandardized =
     (dialog === "export" ? exportSide === "right" : selectedLocation?.right ?? selectedEvent?.right ?? selected?.right) && compare ? rightStandardized : leftStandardized;
   const current = (dialog === "export" ? exportSide === "right" : selectedLocation?.right ?? selectedEvent?.right ?? selected?.right) && compare ? right.layer : left.layer;
+  const detailAsync = detailSide === "right" && compare ? right : left;
   const visible = useMemo(() => current?.cells ?? [], [current]);
-  const originalValue = (layer: SeascapeLayer | undefined, cell: string) => layer?.rawValues?.get(cell) ?? layer?.values.get(cell) ?? null;
   const currentDataset = riverInfluenceDatasetInfo(current) ?? catalog?.datasets?.[current?.field.dataset ?? "seascape"];
   const insightsRight = compare && insightsSide === "right";
   const [timelineSide, setTimelineSide] = useState<"left"|"right">("left");
@@ -468,72 +375,17 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
     setSelectedLocation(undefined); setSelected(undefined); setSelectedEvent(undefined); setSelectionNotice("");
   };
   const exportLayer = () => {
-    if (!current) return;
-    if(current.humanGeometry){
-      const view=(exportSide==="right"&&compare?rightNative:leftNative);
-      if(!view)return;
-      const visible=humanVisibleFeatures(view);
-      const payload={type:"FeatureCollection",features:[...visible.records,...visible.footprints],
-        source_path:current.field.sourcePath,source_sha256:current.field.sourceSha256,source_release:current.field.sourceRelease,
-        filters:view.filter,limitations:current.field.definition,scope:"Filtered original source geometry; no H3 aggregation; record count is not unique physical sites."};
-      const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:"application/geo+json"}));
-      const link=document.createElement("a");link.href=url;link.download=`human-${current.field.geometryGroup}.geojson`;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setDialog(undefined);return;
+    if (!current || current.qualifiersPending) return;
+    if (current.humanGeometry) {
+      const view = exportSide === "right" && compare ? rightNative : leftNative;
+      if (!view) return;
+      downloadLayer(sourceGeometryExport(current, view), `human-${current.field.geometryGroup}.geojson`, "application/geo+json");
+    } else {
+      downloadLayer(nativeLayerExport({ current, currentAppearance, currentStandardized, currentDataset, catalog, resolution, hydro }),
+        `${current.field.dataset ?? "seascape"}-${current.id}-R${resolution}${current.slice ? `-${current.slice.value}` : ""}.json`);
     }
-    const payload = {
-      release: currentDataset?.release ?? catalog?.release,
-      manifest_sha256: currentDataset?.manifestSha256 ?? catalog?.manifestSha256,
-      dataset: current.field.dataset ?? "seascape",
-      slice: current.slice,
-      source_release: current.field.sourceRelease,
-      source_path: current.field.sourcePath,
-      source_sha256: current.field.sourceSha256,
-      source_record_context: current.field.sourceRecordContext,
-      column: current.field.column ?? current.id,
-      display_smoothing: !["hydrology","marine-mammals","river-influence","oceanography"].includes(current.field.dataset??"") && currentAppearance.smoothing.enabled && !current.categories && !current.field.circular ? {
-        requested: true, method: "normalized Gaussian blend of native-cell values", sigma_cell_widths: currentAppearance.smoothing.radius, contours: currentAppearance.smoothing.contours, visualization_only: true,
-      } : undefined,
-      display_standardization: !["hydrology","marine-mammals","river-influence","oceanography"].includes(current.field.dataset??"") && currentAppearance.standardize && !current.categories && !current.field.circular
-        ? {
-            formula: isPercentCoverage(current.field) ? "(value * 100 - mean) / std" : "(value - mean) / std",
-            ...(isPercentCoverage(current.field) ? { input_unit: current.field.unit, mean_unit: "%", std_unit: "%" } : {}),
-            scope: "full native layer, non-null cells, unweighted",
-            ddof: 0,
-            count: currentStandardized?.count,
-            mean: currentStandardized?.mean,
-            std: currentStandardized?.std,
-            unavailable: currentStandardized?.unavailable,
-          }
-        : undefined,
-      unit: current.field.unit,
-      display_conversion: isPercentCoverage(current.field) ? { unit: "%", scale: 100, formula: "fraction * 100" } : undefined,
-      h3_resolution: resolution,
-      scope:
-        currentDataset?.limitations ?? "Full native area; published partial source coverage; not an ecological qualification",
-      modeling_eligibility: current.field.modelingEligibility,
-      river_influence: current.riverInfluence?{settings:current.riverInfluence.settings,recipe:current.riverInfluence.recipe,contributions:Object.fromEntries(current.riverInfluence.contributions)}:undefined,
-      hydrology_high_flow_definitions: current.field.dataset==="hydrology"&&current.field.column==="high_flow_duration"?hydro?.rivers.map(r=>({river_id:r.id,definition:r.highFlowDefinition})):undefined,
-      hydrology_flow_pulse_definitions: current.field.dataset==="hydrology"&&current.field.column==="days_since_flow_pulse"?hydro?.rivers.map(r=>({river_id:r.id,definition:r.flowPulseDefinition})):undefined,
-      hydrology_low_flow_definitions: current.field.dataset==="hydrology"&&current.field.column==="low_flow_duration"?hydro?.rivers.map(r=>({river_id:r.id,definition:r.lowFlowDefinition})):undefined,
-      cells: current.cells.map((c) => ({
-        h3_index: c.id,
-        value: originalValue(current, c.id),
-        ...(current.governanceMemberships ? { memberships: current.governanceMemberships.cells[current.index.get(c.id)!], membership_count: current.governanceMemberships.counts[current.index.get(c.id)!], membership_status: current.governanceMemberships.statuses[current.index.get(c.id)!] } : {}),
-      })),
-      qualifiers: current.qualifiers,
-    };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(payload)], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${current.field.dataset ?? "seascape"}-${current.id}-R${resolution}${current.slice ? `-${current.slice.value}` : ""}.json`;
-    link.click();
-    const revoke = URL.revokeObjectURL.bind(URL);
-    window.setTimeout(() => revoke(url), 1000);
     setDialog(undefined);
   };
-  const row =
-    selected && current ? current.index.get(selected.cell.id) : undefined;
   const changeField = (value: string) => {
     setSelectedLocation(undefined);
     setId(value);
@@ -593,13 +445,12 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
     if (domain === "viewshed") { window.history.replaceState(null, "", "#map?layer=viewshed"); setViewshedActive(true); setLayers(false); setCompare(false); setComparisonSetup(false); setInsightsOpen(false); setLegendSide(undefined); setDialog(undefined); return; }
     if (domain === dataset && layers) { setLayers(false); return; }
     const nextResolution = catalog?.features.some(f => (f.dataset ?? "seascape") === domain && f.resolution === resolution)
-      ? resolution : catalog?.features.find(f => (f.dataset ?? "seascape") === domain)?.resolution;
+      ? resolution : catalog?.features.find(f => (f.dataset ?? "seascape") === domain)?.resolution ?? datasetRegistry[domain]?.resolutions[0] as NativeResolution | undefined;
     if (!nextResolution) return;
     const next = selectFeature(catalog, nextResolution, domain, domain === dataset ? id : "BATHYMETRY");
-    if (!next) return;
     if (nextResolution !== resolution) changeResolution(nextResolution);
     setDataset(domain);
-    setId(next.id);
+    setId(next?.id ?? "BATHYMETRY");
     if (domain !== dataset) setSlice(undefined);
     setLayers(true);
     if (window.matchMedia?.('(min-width: 1100px)').matches === false) setInsightsOpen(false);
@@ -608,30 +459,21 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
     setSelectedLocation(undefined); setSelected(undefined); setSelectedEvent(undefined);
     setDialog(undefined);
   };
-  const productSelect = (rightSide: boolean) => catalog?.datasets && (
-    <SourcePicker label={rightSide ? "Right data product" : compare ? "Left data product" : "Data product"} value={rightSide ? otherDataset : dataset}
-      items={Object.entries(catalog.datasets).map(([key, info]) => {
-        const available = catalog.features.some(f => (f.dataset ?? "seascape") === key && f.resolution === resolution);
-        return { id:key, name:info.name, group:"Data products", summary:info.limitations || `Prepared ${info.name.toLowerCase()} data.`,
-          details:[{label:"Source status",value:info.status}, ...(!available ? [{ label:"Availability", value:`No prepared layers at H3 R${resolution}. Choose this product from the product dock to use its native grid.` }] : [])], unavailable:!available, disabled:!available };
-      })} onChange={domain => {
+  const productSelect = (rightSide: boolean) => (
+    <DatasetProductPicker catalog={catalog} resolution={resolution}
+      label={rightSide ? "Right data product" : compare ? "Left data product" : "Data product"}
+      value={rightSide ? otherDataset : dataset} onChange={domain => {
         if (domain === (rightSide ? otherDataset : dataset)) return;
         setSelectionNotice("");
         const first = selectFeature(catalog, resolution, domain);
-        if (!first) return;
-        if (rightSide) { setOtherDataset(domain); setOtherId(first.id); setOtherSlice(undefined); }
-        else { setDataset(domain); setId(first.id); setSlice(undefined); }
+        if (rightSide) { setOtherDataset(domain); setOtherId(first?.id ?? "BATHYMETRY"); setOtherSlice(undefined); }
+        else { setDataset(domain); setId(first?.id ?? "BATHYMETRY"); setSlice(undefined); }
         setSelectedLocation(undefined); setSelected(undefined); setSelectedEvent(undefined);
       }} />
   );
-  const sliceSelect = (feature: SeascapeFeature | undefined, value: string | undefined, change: (v: string) => void, rightSide = false) => {
-    const product = feature?.productId ? catalog?.products?.[feature.productId] : undefined;
-    return product && "slices" in product ? <label className="field">{rightSide ? `Right ${product.axis.toLowerCase()}` : product.axis}
-      <select value={value ?? product.defaultSlice} onChange={(e) => { change(e.target.value); setSelected(undefined); }}>
-        {Object.entries(product.slices).map(([key, slice]) => <option key={key} value={key}>{slice.label ?? key}</option>)}
-      </select>
-    </label> : null;
-  };
+  const sliceSelect = (feature: SeascapeFeature | undefined, value: string | undefined, change: (v: string) => void, rightSide = false) =>
+    <NativeSlicePicker product={catalog?.products?.[feature?.productId ?? ""]} value={value} rightSide={rightSide}
+      onChange={value => { change(value); setSelected(undefined); }} />;
   const inspectHydrology=(riverId:string,rightSide=false,focus=true)=>{
     const river=hydro?.rivers.find(r=>r.id===riverId),layer=rightSide?right.layer:left.layer;
     const mouth=river?.mouths[0],cell=mouth&&layer?.cells.find(c=>c.id===mouth.cell);
@@ -657,19 +499,20 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
         onBoundsChange={setLeftBounds}
         cameraLink={cameraLink}
         overlayHost={overlayHost}
-        humanGeometry={leftNative}
-        layer={viewshedActive || leftPoints || leftNative ? undefined : leftMapDisplay}
+        humanGeometry={viewshedActive ? undefined : leftNative}
+        layer={viewshedActive ? regionalViewshed?.layer : leftPoints || leftNative ? undefined : leftMapDisplay}
         orcaPoints={!viewshedActive && leftPoints ? pointOverlays[0] : undefined}
         hydrologyPoints={!viewshedActive && leftHydro && hydro && hydroDay ? {data:hydro,metric:field!.column as HydrologyMetricId,day:hydroDay,appearance:hydrologyAppearance,stationDay:stationDay??hydroDay,selectedStation:temperatureStation,onSelectStation:setTemperatureStation,selected:hydrologyRiver,onSelect:id=>inspectHydrology(id,false,false)} : undefined}
         viewshed={viewshedActive ? viewshedOverlay : undefined}
-        colorScale={leftScale}
-        showGrid={!leftPoints && !leftHydro && !leftNative}
+        colorScale={viewshedActive ? regionalViewshed?.colorScale : leftScale}
+        showGrid={viewshedActive || (!leftPoints && !leftHydro && !leftNative)}
         outlines={leftHydro?false:outlines}
         smoothing={viewshedActive || leftNative || leftOrca || leftHydro || leftInfluence || field?.dataset === "oceanography" || field?.circular ? { ...smoothing, enabled: false } : smoothing}
         opacity={opacity}
-        selected={selected?.right === false ? selected.cell.id : undefined}
-        popup={cellPopup(left.layer, false)}
+        selected={viewshedActive ? regionalViewshed?.selected : selected?.right === false ? selected.cell.id : undefined}
+        popup={viewshedActive ? undefined : cellPopup(left.layer, false)}
         onSelect={(cell) => {
+          if (viewshedActive) { regionalViewshed?.onSelect?.(cell); return; }
           setLegendSide(undefined);
           setSelectedLocation(undefined);
           setSelected({ cell, right: false });
@@ -736,7 +579,7 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
       {catalog && <SourceWarning issues={sourceIssues} onRetry={() => setAttempt(value => value + 1)} />}
       <h1 className="sr-only">Features</h1>
       {!viewshedActive && <>{headerHost ? createPortal(mapHeader, headerHost) : mapHeader}
-      <DatasetInsights selectionName={insightNative||selectedEvent?"record":"cell"} focusSelection persistentTrigger selectionToken={selectedLocation ?? selectedEvent ?? selected} onSourceDetails={insightNative||["marine-mammals","hydrology"].includes(insightLayer?.field.dataset??"")?undefined:()=>setDialog("source")} open={insightsOpen} onOpenChange={open => {
+      <DatasetInsights selectionStatus={selected && <FeatureDetailsStatus layer={insightLayer} error={(insightsRight ? right : left).detailsError} onRetry={(insightsRight ? right : left).retry} />} selectionName={insightNative||selectedEvent?"record":"cell"} focusSelection persistentTrigger selectionToken={selectedLocation ?? selectedEvent ?? selected} onSourceDetails={insightNative||["marine-mammals","hydrology"].includes(insightLayer?.field.dataset??"")?undefined:()=>setDialog("source")} open={insightsOpen} onOpenChange={open => {
         setInsightsOpen(open);
         if (open) {
           setLegendSide(undefined); setDialog(undefined);
@@ -768,29 +611,30 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
         }} /> : leftMap}
       </div>
       <div className="map-overlay-host" ref={setOverlayHost} />
-      {viewshedActive && <ViewshedLayer integration={{ headerHost, onMapChange: setViewshedOverlay,
+      {viewshedActive && <Suspense fallback={<div role="status">Loading viewshed controls…</div>}><ViewshedLayer integration={{ headerHost, onMapChange: setViewshedOverlay, onRegionalMapChange: setRegionalViewshed,
         display: {value:appearance,onChange:value=>{
           if(value.palette!==undefined)setPalette(value.palette);
           if(value.opacity!==undefined)setOpacity(value.opacity);
           if(value.outlines!==undefined)setOutlines(value.outlines);
           if(value.smoothing!==undefined)setSmoothing(value.smoothing);
         }},
-        available: [...new Set(catalog?.features.map(feature => feature.dataset ?? "seascape") ?? ["seascape"])],
-        names: Object.fromEntries(Object.entries(catalog?.datasets ?? {}).map(([key, info]) => [key, info.name])),
+        available: [...new Set([...Object.keys(datasetRegistry), ...(catalog?.features.map(f => f.dataset ?? "seascape") ?? [])])],
+        names: {...datasetNames, ...Object.fromEntries(Object.entries(catalog?.datasets ?? {}).map(([key, info]) => [key, info.name]))},
         onSelect: domain => { window.history.replaceState(null, "", "#map"); setViewshedActive(false); setViewshedOverlay(undefined); openDomain(domain); },
-      }} />}
+      }} /></Suspense>}
       {!viewshedActive && <>
       {!domainsOpen && <button className="panel collapsed-product-dock" ref={domainsButton} aria-label="Map layers" aria-expanded={false} onClick={() => setDomainsOpen(true)} title="Show data products"><Layers3 size={21} /></button>}
       {domainsOpen && <div className="domain-layer-controls" ref={layersRoot}>
         <DataDomainDock active={dataset} open={layers} activeButton={layersButton}
-          available={[...new Set([...(catalog?.features.map(f => f.dataset ?? "seascape") ?? []), "viewshed"])]}
+          available={[...new Set([...Object.keys(datasetRegistry), ...(catalog?.features.map(f => f.dataset ?? "seascape") ?? []), "viewshed"])]}
           availabilityStatus={!catalog ? error ? "error" : "loading" : undefined}
-          names={Object.fromEntries(Object.entries(catalog?.datasets ?? {}).map(([key, info]) => [key, info.name]))}
+          names={{...datasetNames, ...Object.fromEntries(Object.entries(catalog?.datasets ?? {}).map(([key, info]) => [key, info.name]))}}
           onSelect={openDomain} onCollapse={() => { setLayers(false); setDomainsOpen(false); }}>
-            {layers && catalog && (
+            {layers && catalogLoading && <div className="panel layer-panel" role="status">Loading {datasetNames[dataset]} layers…</div>}
+            {layers && catalog && !catalogLoading && (
               <section className={`panel layer-panel domain-layer-panel ${leftInfluence?"river-influence-panel":""}`} id="domain-layer-panel" aria-label="Map layers">
                 <div className="panel-title">
-                  <h2>{compare ? "Left · " : ""}{catalog.datasets?.[dataset]?.name ?? "Seascape"}</h2>
+                  <h2>{compare ? "Left · " : ""}{catalog.datasets?.[dataset]?.name ?? datasetNames[dataset] ?? "Seascape"}</h2>
                   <button
                     aria-label="Close map layers"
                     onClick={() => { setLayers(false); layersButton.current?.focus(); }}
@@ -815,6 +659,8 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
                   {sliceSelect(field, slice, setSlice)}
                   {field?.seasonalContext&&<p role="note">Regional three-month ENSO context; repeated across the study area, not local daily measurements. Period end is not publication date. {field.seasonalContext.publicationLag}. Historical issue dates unknown; retrospective only, not forecast eligible.</p>}
                   {field?.tideEvents&&<p role="note">Map color marks station prediction support, not tide height or phase. Select a cell for all high/low UTC and local event times. Unsupported cells remain unavailable.</p>}
+                  {field?.sourceTemporalSupport && <p role="note">{field.sourceTemporalSupport}. Model output for retrospective research.</p>}
+                  {field?.populationEvidence?.auditReceipt === false && <p role="note">Population preview. The original receipt and cell audit are unavailable. Infrastructure and the calendar require the verified delivery.</p>}
                   {field?.dataset === "oceanography" && selectionNotice.startsWith("Date switched") && <p role="status">{selectionNotice}</p>}
                   {dataset !== "oceanography" && new Set(catalog.features.filter(f => (f.dataset ?? "seascape") === dataset).map(f => f.resolution)).size > 1 ? (
                   <label className="field">
@@ -855,7 +701,7 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
       {hydroActive && hydro && hydroDay && <HydrologyHistory appearance={timelineRight?rightStyle.hydrology:hydrologyAppearance} data={hydro} metric={(timelineRight?otherField:field)!.column as HydrologyMetricId} day={hydroDay} onDate={setHydrologyDay}/>}
       {!hydroActive && orcaActive && activeOrcaFrame && <OrcaTimeline state={timelineRight?rightOrcaState:orcaState} periods={timelineRight?rightPeriods:periods} frame={activeOrcaFrame} onChange={value=>changeOrca(value,timelineRight)} />}
       {influenceActive&&!weatherActive&&!hydroActive&&!orcaActive&&influence&&<TimelineControls startDate={influence.recipe.dates[0]} endDate={influence.recipe.dates.at(-1)!} increment={{unit:"day"}} values={influence.recipe.dates} value={(rightInfluence&&(!leftInfluence||timelineSide==="right")?influenceRight:influenceLeft)!.date} onChange={date=>rightInfluence&&(!leftInfluence||timelineSide==="right")?setInfluenceRight({...influenceRight!,date}):setInfluenceLeft({...influenceLeft!,date})} format={value=>value} basisLabel="provider date" label="River influence timeline" rangeLabel="River influence provider date" stepLabel="river influence day" playbackLabel="river influence playback" caption="Provider dates · exploratory lag scenarios"/>}
-      {field?.dataset === "oceanography" && field.productId && (() => { const p = catalog.products?.[field.productId]; if (!p || !("slices" in p)) return null; const days = Object.keys(p.slices); return <TimelineControls startDate={days[0]} endDate={days.at(-1)!} increment={{unit:field.seasonalContext?"month":"day"}} values={days} value={slice ?? p.defaultSlice} onChange={setSlice} format={v=>field.seasonalContext?`${field.seasonalContext.periods[v]?.season} · ends ${v}`:v} basisLabel={field.seasonalContext?"season end":field.tideEvents?"UTC event day":"source date"} label="Oceanography timeline" rangeLabel="Oceanography date" stepLabel={field.seasonalContext?"ENSO period":"oceanography day"} playbackLabel="oceanography playback" caption={field.seasonalContext?"Season end ≠ issue date · historical availability unknown · retrospective context only":field.tideEvents?"UTC event day · local events can fall on the previous date · station timing proxy":!left.loading && left.layer?.slice?.value === (slice ?? p.defaultSlice) && [...left.layer.values.values()].every(v=>v===null) ? "No qualified values on this date · unavailable, not zero · no date substitution" : "Native daily source date · no app gap filling"}/>; })()}
+      {field?.dataset === "oceanography" && field.productId && (() => { const p = catalog.products?.[field.productId]; if (!p || !("slices" in p)) return null; const days = Object.keys(p.slices); return <TimelineControls startDate={days[0]} endDate={days.at(-1)!} increment={{unit:field.seasonalContext?"month":"day"}} values={days} value={slice ?? p.defaultSlice} onChange={setSlice} format={v=>field.seasonalContext?`${field.seasonalContext.periods[v]?.season} · ends ${v}`:v} basisLabel={field.seasonalContext?"season end":field.tideEvents?"UTC event day":field.sourceTemporalSupport?"source noon label":"source date"} label="Oceanography timeline" rangeLabel="Oceanography date" stepLabel={field.seasonalContext?"ENSO period":"oceanography day"} playbackLabel="oceanography playback" caption={field.seasonalContext?"Season end ≠ issue date · historical availability unknown · retrospective context only":field.tideEvents?"UTC event day · local events can fall on the previous date · station timing proxy":!left.loading && left.layer?.slice?.value === (slice ?? p.defaultSlice) && [...left.layer.values.values()].every(v=>v===null) ? "No qualified values on this date · unavailable, not zero · no date substitution" : field.sourceTemporalSupport ?? "Native daily source date · no app gap filling"}/>; })()}
       {weatherActive && weather && weatherDay && <WeatherTimeSlider onPrefetch={prefetchWeather} dates={weather.dates} value={weatherDay} onChange={changeWeatherDate}
         busy={Boolean((field?.dataset === "meteorology" && left.loading) || (otherField?.dataset === "meteorology" && right.loading))}
         error={left.error ?? right.error} />}
@@ -910,18 +756,13 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
         )}
       </div>
       </div>
-      {compare && <div className="comparison-toolbar panel" aria-label="Comparison controls">
-        {([false, true] as const).map(rightSide => <button key={String(rightSide)} className="comparison-layer-chip" aria-label={`Edit ${rightSide ? "right" : "left"} comparison layer`} onClick={() => { setComparisonFocus(rightSide ? "right" : "left"); setComparisonSetup(true); setLayers(false); setLegendSide(undefined); }}>
-          <span>{rightSide ? "Right" : "Left"} · {catalog.datasets?.[rightSide ? otherDataset : dataset]?.name ?? "Seascape"}</span>
-          <strong title={(rightSide ? otherField : field)?.name}>{featureDisplayName(rightSide ? otherField : field)}</strong><Pencil size={14} />
-        </button>)}
-        <button className="comparison-swap" aria-label="Swap comparison layers" title="Swap layers" onClick={swapLayers}><ArrowLeftRight size={17} /></button>
-        <button className="comparison-exit" aria-label="Exit comparison" title="Exit comparison" onClick={toggleCompare}><X size={18} /></button>
-        {(selectionNotice || sameComparison) && <WarningNotice title="Comparison warning" role="status" message={selectionNotice || "Both maps show the same variable and slice. Choose another variable to compare."} />}
-      </div>}
-      {compare && comparisonSetup && <AtlasDialog title="Compare layers" onClose={() => setComparisonSetup(false)}>
-        <div className="comparison-setup-scroll" ref={comparisonSetupRoot}>
-        <div className="comparison-setup">
+      {compare && <FeatureComparisonBar layers={{ left: { dataset: catalog.datasets?.[dataset]?.name ?? "Seascape", field },
+        right: { dataset: catalog.datasets?.[otherDataset]?.name ?? "Seascape", field: otherField } }}
+        notice={selectionNotice || (sameComparison ? "Both maps show the same variable and slice. Choose another variable to compare." : undefined)}
+        onEdit={side => { setComparisonFocus(side); setComparisonSetup(true); setLayers(false); setLegendSide(undefined); }} onSwap={swapLayers} onExit={toggleCompare} />}
+      {compare && comparisonSetup && <FeatureComparisonSetup focus={comparisonFocus} nativeGeometry={Boolean(leftNative || rightNative)} resolution={resolution}
+        notice={selectionNotice || (sameComparison ? "Both maps show the same variable and slice. Choose another variable to compare." : undefined)}
+        linked={linkedAppearance} onLink={changeAppearanceLink} onSwap={swapLayers} onClose={() => setComparisonSetup(false)}>
           {([false, true] as const).map(rightSide => <section key={String(rightSide)} aria-label={`${rightSide ? "Right" : "Left"} layer settings`}>
             <h3>{rightSide ? "Right" : "Left"} map</h3>
             {productSelect(rightSide)}
@@ -941,234 +782,15 @@ export default function SeascapeMapPage({ headerHost, initialDomain }: { headerH
             {(rightSide ? rightOrca : leftOrca) && orca && <OrcaControls data={orca} state={rightSide?rightOrcaState:orcaState} onChange={value=>changeOrca(value,rightSide)} />}
             {sliceSelect(rightSide ? otherField : field, rightSide ? otherSlice : slice, rightSide ? setOtherSlice : setSlice, rightSide)}
           </section>)}
-        </div>
-        {(selectionNotice || sameComparison) && <WarningNotice inline title="Comparison warning" role="status" message={selectionNotice || "Both maps show the same variable and slice. Choose another variable to compare."} />}
-        <p className="comparison-grid-note">{leftNative||rightNative?"Native source geometry is compared visually. Record locations are not paired or aggregated as H3 cells.":`Native H3 R${resolution} · Products must share this grid to compare cells. Change the native grid in the product settings.`}</p>
-        <label className="comparison-appearance-link"><input type="checkbox" checked={linkedAppearance} onChange={event => changeAppearanceLink(event.target.checked)} />Link appearance between maps</label>
-        <p className="comparison-grid-note">{linkedAppearance ? "Changes in either legend apply to both maps." : "Each legend changes only its own map."}</p>
-        </div>
-        <div className="comparison-setup-actions"><button className="button" onClick={swapLayers}><ArrowLeftRight size={16} />Swap layers</button><button className="button" onClick={() => setComparisonSetup(false)}>Show maps</button></div>
-      </AtlasDialog>}
-      {dialog && (
-        <AtlasDialog
-          title={
-            dialog === "export"
-              ? "Export local layer"
-              : dialog === "source"
-                ? "Source & quality"
-                : "Explore the data atlas"
-          }
-          onClose={() => setDialog(undefined)}
-        >
-          {dialog === "source" ? (
-            <div className="atlas-source-inspector">
-              <div className="atlas-cell-detail">
-                {selected && current ? (
-                  <>
-                    <h3>Selected native H3 R{resolution} cell</h3>
-                    <dl>
-                      <div>
-                        <dt>ID</dt>
-                        <dd>
-                          <code>{selected.cell.id}</code>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Exact stored value</dt>
-                        <dd>
-                          {sourceValue(originalValue(current, selected.cell.id))}{" "}
-                          {current.field.unit}
-                        </dd>
-                      </div>
-                      {currentAppearance.standardize && !current?.categories && (
-                        <div>
-                          <dt>Standardized value</dt>
-                          <dd>
-                            {sourceValue(
-                              currentDisplay?.values.get(selected.cell.id),
-                            )}{" "}
-                            z
-                          </dd>
-                        </div>
-                      )}
-                      <div>
-                        <dt>Cell center</dt>
-                        <dd>
-                          {selected.cell.lat.toFixed(5)}°,{" "}
-                          {selected.cell.lon.toFixed(5)}°
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Data status</dt>
-                        <dd>
-                          {current.values.get(selected.cell.id) == null
-                            ? "Unavailable"
-                            : "Available"}
-                        </dd>
-                      </div>
-                    </dl>
-                    <div className="atlas-cell-actions">
-                      <button
-                        className="button"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(
-                              selected.cell.id,
-                            );
-                            setCopied(selected.cell.id);
-                          } catch {
-                            setCopied(undefined);
-                          }
-                        }}
-                      >
-                        {copied === selected.cell.id ? (
-                          <Check size={15} />
-                        ) : (
-                          <Copy size={15} />
-                        )}{" "}
-                        {copied === selected.cell.id ? "Copied" : "Copy ID"}
-                      </button>
-                      <button className="button" onClick={() => step(-1)}>
-                        <ChevronLeft size={16} /> Previous cell
-                      </button>
-                      <button className="button" onClick={() => step(1)}>
-                        Next cell <ChevronRight size={16} />
-                      </button>
-                    </div>
-                    <p className="source-note">
-                      Full native H3 cell geometry. See Source & quality for
-                      original row qualifiers and provenance.
-                    </p>
-                  </>
-                ) : (
-                  <p className="detail-note">
-                    Click a map cell to inspect its exact source value.
-                  </p>
-                )}
-              </div>
-              <div className="environment-context source-quality">
-                <p>
-                  <strong>Column</strong> <code>{current?.id}</code>
-                </p>
-                {selected && (
-                  <p>
-                    <strong>Exact stored value</strong>{" "}
-                    {sourceValue(originalValue(current, selected.cell.id))}{" "}
-                    {current?.field.unit}
-                  </p>
-                )}
-                {currentAppearance.standardize && !current?.categories && (
-                  <p>
-                    <strong>Display standardization</strong>(value − mean) / std
-                    · population std · full native area, non-null cells,
-                    unweighted. Mean: {sourceValue(currentStandardized?.mean)}{" "}
-                    {current?.unit}; std:{" "}
-                    {sourceValue(currentStandardized?.std)} {current?.unit}.
-                  </p>
-                )}
-                <p>
-                  <strong>Source release</strong> {current?.field.sourceRelease}
-                </p>
-                <p>
-                  <strong>Source artifact</strong> {current?.field.sourcePath}
-                </p>
-                <p>
-                  <strong>Source SHA-256</strong>{" "}
-                  <code>{current?.field.sourceSha256}</code>
-                </p>
-                <p>
-                  <strong>Data updated</strong> {currentDataset?.publishedAt ?? catalog.publishedAt}
-                </p>
-                <p>
-                  <strong>Source status</strong> {currentDataset?.status ?? catalog.receiptStatus} · {currentDataset ? currentDataset.publishedAt ?? "source observation dates retained below" : catalog.publishedAt}
-                </p>
-                <p>
-                  <strong>Definition</strong> {current?.field.definition}{" "}
-                  {current?.unit === "source units" &&
-                    "This field's unit is not encoded by the adapter; consult its source definition."}
-                </p>
-                <p>
-                  <strong>Modeling eligibility</strong>{" "}
-                  {current?.field.modelingEligibility}
-                </p>
-                <p>
-                  <strong>Scope</strong>{" "}
-                  {currentDataset?.limitations}
-                  {current?.slice && <span> {current.slice.axis}: {current.slice.label}. </span>}
-                  {current?.field.dataset === "governance" ? <span> Original dataset shapes and attributes are retained under Governance/OriginalData.</span> : <a
-                    href={`/local-data/seascape/${catalog.manifestSha256}/consumption-guide.txt`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Source consumption guide
-                  </a>}{" "}
-                  · Source observation dates may be unknown. Static history does
-                  not establish current presence.
-                </p>
-                {row !== undefined ? (
-                  Object.entries(current?.qualifiers ?? {}).map(
-                    ([name, column]) => (
-                      <p key={name}>
-                        <strong>{name}</strong> {sourceValue(column[row])}
-                      </p>
-                    ),
-                  )
-                ) : (
-                  <p>
-                    Select a cell to see its original status, coverage, and
-                    observation-date fields.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : dialog === "export" ? (
-            <>
-              {compare && <label className="field">Export map<select aria-label="Export map" value={exportSide} onChange={event=>setExportSide(event.target.value as "left"|"right")}><option value="left">Left · {featureDisplayName(field)}</option><option value="right">Right · {featureDisplayName(otherField)}</option></select></label>}
-              {current?.field.dataset === "marine-mammals" && <p>Exports native H3 reported-record counts for this side’s filters and period. Point-marker geometry is not included.</p>}
-              <p>
-                {current?.humanGeometry ? "Download the filtered source geometry as GeoJSON, preserving record identities, access restrictions and original attributes." : <>Download the full native {current?.name} layer as JSON,
-                including exact values, nulls, H3 IDs, units, source bindings
-                and row qualifiers. The file is created locally. Display
-                standardization does not replace the original exported values.</>}
-              </p>
-              <button
-                className="button"
-                onClick={exportLayer}
-                disabled={!current}
-              >
-                <Download size={16} /> {current?.humanGeometry ? "Download source GeoJSON" : "Download layer JSON"}
-              </button>
-            </>
-          ) : (
-            <>
-              <p>
-                Explore the local seascape, governance, annual kelp and directional coastal products across their native areas.
-                Choose a data product, variable and native resolution in Layers. Annual kelp and coastal rays also require a survey year or bearing; adjust its
-                palette, scale, and opacity by clicking the colorbar.
-                Standardize in the legend popup displays dimensionless z-scores using the
-                full-area mean and population standard deviation; original
-                source values stay available in the inspector and export.
-              </p>
-              <p>
-                Click a cell for its source value. Compare links both layers to the same geographic view. Drag the
-                divider to reveal each layer; pan and zoom move them together.
-                Each variable keeps its own legend and native resolution. R8
-                cells load at the current zoom.
-              </p>
-              <p>
-                Basemap credits: <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noreferrer">© MapTiler</a>{" "}
-                · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>.
-              </p>
-              <p>
-                Values may be missing and source inventories are partial.
-                Historic records and mapped intersections do not establish
-                current habitat presence or absence. The other explorer pages
-                still use synthetic demo data.
-              </p>
-            </>
-          )}
-        </AtlasDialog>
-      )}
+      </FeatureComparisonSetup>}
+      <Suspense fallback={<div role="status">Opening dialog…</div>}>
+        {dialog === "source" && <FeatureSourceDialog current={current} selected={selected} currentDisplay={currentDisplay}
+          currentStandardized={currentStandardized} currentAppearance={currentAppearance} currentDataset={currentDataset}
+          catalog={catalog} resolution={resolution} step={step} error={detailAsync.detailsError ?? detailAsync.error} onRetry={detailAsync.retry} onClose={() => setDialog(undefined)} />}
+        {dialog === "export" && <FeatureExportDialog current={current} compare={compare} exportSide={exportSide} setExportSide={setExportSide}
+          field={field} otherField={otherField} error={detailAsync.detailsError ?? detailAsync.error} onRetry={detailAsync.retry} onDownload={exportLayer} onClose={() => setDialog(undefined)} />}
+        {dialog === "help" && <FeatureHelpDialog onClose={() => setDialog(undefined)} />}
+      </Suspense>
       </>}
     </main></MapWarningsProvider>
   );

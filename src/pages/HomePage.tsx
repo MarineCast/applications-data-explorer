@@ -2,7 +2,7 @@ import { useAppTheme } from '../theme/appTheme';
 import { flushSync } from 'react-dom';
 import HomeCardVisual from '../components/HomeCardVisual';
 import { useEffect, useRef, useState } from 'react';
-import { MapPinned, Layers, House, Network, Waves, Sun, Moon, Boxes, ArrowUpRight, CircleHelp, X } from 'lucide-react';
+import { Layers, House, Network, Waves, Sun, Moon, Boxes, ArrowUpRight, CircleHelp, X } from 'lucide-react';
 import CoastalCinemagraph from '../components/CoastalPhotoBackground';
 import './HomePage.css';
 
@@ -10,8 +10,7 @@ export type ExplorerPage = 'map' | 'viewshed' | 'relationships' | 'models' | 'fo
 const destinations = [
   { page: 'map', label: 'Features', description: 'Explore coastal data across the map.', Icon: Layers },
   { page: 'relationships', label: 'Relationships', description: 'Compare patterns and connections.', Icon: Network },
-  { page: 'models', label: 'Models', description: 'A home for marine models.', Icon: Boxes },
-  { page: 'forecasts', label: 'Forecasts', description: 'Explore model predictions and uncertainty on the map.', Icon: MapPinned },
+  { page: 'models', label: 'Models', description: 'Choose imputation or seasonal activity forecasts.', Icon: Boxes },
 ] as const;
 
 export default function HomePage({ onNavigate }: { onNavigate: (page: ExplorerPage) => void }) {
@@ -106,7 +105,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (page: ExplorerPa
         <p>Choose a card or open the sidebar to explore.</p>
         <ul>
           <li><strong>Features</strong> — explore coastal data on the map.</li>
-          <li><strong>Relationships, Models & Forecasts</strong> — coming soon.</li>
+          <li><strong>Models</strong> — choose ecotype imputation or seasonal activity forecasts.</li>
         </ul>
         <p>Hover anywhere over the sidebar to open it; move away to close it. With touch or a keyboard, use the waves button to expand or collapse it.</p>
         <p>The sun/moon button changes the scene. The play/pause button controls animation; stars brighten near your pointer at night.</p>
@@ -118,7 +117,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (page: ExplorerPa
         const bounds = event.currentTarget.getBoundingClientRect();
         event.currentTarget.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`);
         event.currentTarget.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`);
-      }} aria-label={`${label}${page !== 'map' ? ' — Coming soon' : ''}`} href={`#${page}`} onClick={event => {
+      }} aria-label={`${label}${page !== 'map' && page !== 'models' ? ' — Coming soon' : ''}`} href={`#${page}`} onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); enterDestination(page);
       }}>
@@ -130,7 +129,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (page: ExplorerPa
         </span>
         <h2>{label}</h2>
         <p>{description}</p>
-        <span className="coastal-card-action">{page !== 'map' ? 'See what’s coming' : `Explore ${label}`} <ArrowUpRight size={14} aria-hidden="true" /></span>
+        <span className="coastal-card-action">{page !== 'map' && page !== 'models' ? 'See what’s coming' : `Explore ${label}`} <ArrowUpRight size={14} aria-hidden="true" /></span>
       </a>)}
     </nav>
   </main>;
