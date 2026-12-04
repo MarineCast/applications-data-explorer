@@ -1,16 +1,18 @@
 # Home reference QA
 
+Publication note: screenshots and user reference captures are retained privately and are not distributed in this source-only branch. Capture names below identify historical review evidence, not repository download links. Machine-specific paths and private Library identifiers are omitted.
+
 final result: passed
 
 ## Target and evidence
 
-Source visual truth: /Users/tylerstevenson/Documents/Codex/2026-10-05/task-5/home-design/reference/home-reference.png. Exact user-selected Library reference: libfile_6b7470f253a4819181a1936d9c4db169. The original is unchanged.
+Source visual truth: the privately retained user-selected homepage reference. The reference was supplied by the user. The original is unchanged.
 
 Implementation: http://127.0.0.1:5173/ (home route), Codex in-app browser. Source and rendered desktop screenshots are both 1536 × 1024 pixels at a 1536 × 1024 CSS viewport, density 1. No scaling or browser chrome in the comparison. State: default home, catalog closed, no hovered navigation item, light appearance.
 
-Full comparison: /Users/tylerstevenson/Documents/Codex/2026-10-05/task-5/home-design/qa/full-comparison.png (3072 × 1024; source left, implementation right). Focused branding/navigation comparison: /Users/tylerstevenson/Documents/Codex/2026-10-05/task-5/home-design/qa/navigation-comparison.png (900 × 530; equal 450 × 530 source crops). Both combined inputs were opened and visually reviewed. Final implementation screenshot: /Users/tylerstevenson/Documents/Codex/2026-10-05/task-5/home-design/qa/home-desktop.png, also saved to Library as libfile_99c5f9f541f88191b8f2e095d9e44bf3, attachment file_00000000d500820e935b36c6d8e4d6ba.
+Full comparison: private QA capture full-comparison.png (3072 × 1024; source left, implementation right). Focused branding/navigation comparison: private QA capture navigation-comparison.png (900 × 530; equal 450 × 530 source crops). Both combined inputs were opened and visually reviewed. Final implementation screenshot: private QA capture home-desktop.png, retained privately with the original review artifacts.
 
-Responsive evidence: /Users/tylerstevenson/Documents/Codex/2026-10-05/task-5/home-design/qa/home-mobile.png (390 × 844); home-mobile-320.png (320 × 700); home-laptop.png (1280 × 720); catalog-mobile.png (390 × 844). These are adaptations: the source provides no mobile design. Native browser screenshots were inspected, including stable viewport dimensions. No horizontal overflow at 320px.
+Responsive evidence: private QA capture home-mobile.png (390 × 844); home-mobile-320.png (320 × 700); home-laptop.png (1280 × 720); catalog-mobile.png (390 × 844). These are adaptations: the source provides no mobile design. Native browser screenshots were inspected, including stable viewport dimensions. No horizontal overflow at 320px.
 
 ## Findings and required fidelity surfaces
 

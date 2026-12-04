@@ -56,11 +56,11 @@ Use case: photorealistic-natural. Asset type: a full-screen static background ph
 
 ## Historical Home assets
 
-Source: the user-selected MarineCast home reference, Library `libfile_6b7470f253a4819181a1936d9c4db169` (1536 × 1024). The original remains unchanged.
+Source: the user-selected MarineCast home reference (1536 × 1024). The original remains unchanged.
 
-`marinecast-coastal-map.jpg` is an Image Gen edit of that reference with only editable branding/navigation removed. The geographic labels belong to the illustration. It is illustrative marketing artwork and must never be treated as scientific or navigational cartography. Original generation: `generated_images/exec-84ef22c8-f365-46c7-a226-fd5e0617d8cf.png` in the task workspace; JPEG encoded for local delivery.
+`marinecast-coastal-map.jpg` is an Image Gen edit of that reference with only editable branding/navigation removed. The geographic labels belong to the illustration. It is illustrative marketing artwork and must never be treated as scientific or navigational cartography. The generated original is retained privately; the application asset is JPEG encoded for delivery.
 
-`marinecast-wave.png` is an Image Gen extraction of the supplied wave mark, reduced to 256 × 128 with transparent alpha. Original generation: `generated_images/exec-4feaddfe-78a4-4fb2-bd95-6c72b2132057.png` in the task workspace.
+`marinecast-wave.png` is an Image Gen extraction of the supplied wave mark, reduced to 256 × 128 with transparent alpha. The generated original is retained privately; this PNG is the application delivery asset.
 
 The historical wordmark used self-hosted [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed), weight 600. The font was distributed with `OFL.txt` from the official Google Fonts repository; both unused files were removed together on 2026-10-24. Navigation symbols use the existing Lucide icon library.
 

@@ -1,14 +1,16 @@
 # Map page design QA
 
+Publication note: screenshots and user reference captures are retained privately and are not distributed in this source-only branch. Capture names below identify historical review evidence, not repository download links. Machine-specific paths and private Library identifiers are omitted.
+
 final result: passed
 
 ## Source and evidence
 
 Source visual truth: the user-attached MarineCast Explorer image in the request “You can use this as an example for this page?”. Source pixels: 1448 × 1086. It is an example to adapt, rather than an instruction to invent its scientific products or reproduce its values.
 
-Implementation: http://127.0.0.1:5173/, inspected with Codex in-app Browser. Full-view evidence: /Users/tylerstevenson/Documents/Codex/2026-10-05/task-5/frontend-demo/qa/map-reference-desktop.jpg. CSS viewport and screenshot: 1448 × 1086, density 1, no device frame or density scaling. State: Map, temperature, July 2026, selected synthetic H3 cell 8528d1a3fffffff, layers open, time-series tab. Source and browser capture were both viewed in the comparison context. The source has a different cell and species metric; content differences are intentional.
+Implementation: http://127.0.0.1:5173/, inspected with Codex in-app Browser. Full-view evidence: private QA capture map-reference-desktop.jpg. CSS viewport and screenshot: 1448 × 1086, density 1, no device frame or density scaling. State: Map, temperature, July 2026, selected synthetic H3 cell 8528d1a3fffffff, layers open, time-series tab. Source and browser capture were both viewed in the comparison context. The source has a different cell and species metric; content differences are intentional.
 
-Focused evidence: /Users/tylerstevenson/Documents/Codex/2026-10-05/task-5/frontend-demo/qa/map-reference-details.jpg (1404 × 289 bottom-sheet crop). Compared the source's cell heading, metrics, detail tabs and timeline against this capture. Mobile evidence: map-reference-mobile.jpg (390 × 844); comparison evidence: map-reference-compare-desktop.jpg (1280 × 720), in the same QA directory. No horizontal overflow at the inspected desktop or mobile widths.
+Focused evidence: private QA capture map-reference-details.jpg (1404 × 289 bottom-sheet crop). Compared the source's cell heading, metrics, detail tabs and timeline against this capture. Mobile evidence: map-reference-mobile.jpg (390 × 844); comparison evidence: map-reference-compare-desktop.jpg (1280 × 720), in the same QA directory. No horizontal overflow at the inspected desktop or mobile widths.
 
 ## Findings and fidelity surfaces
 

@@ -8,11 +8,13 @@
 > in Git. Current QA assets elsewhere are retained. See the
 > [cleanup and test-migration record](docs/cleanup.md).
 
+Publication note: screenshots and user reference captures are retained privately and are not distributed in this source-only branch. Capture names below identify historical review evidence, not repository download links. Machine-specific paths and private Library identifiers are omitted.
+
 final result: passed
 
 ## Approved sources and final scope
 
-The selected MarineCast mock is `/var/folders/fc/_btcrkc90g7b8dmcf1b_4_g80000gn/T/codex-clipboard-6a7f452e-fc64-42db-80b9-75984a8b16d0.png`. A durable exact copy is `reference.png` in the evidence folder below. The subsequent user instruction explicitly removes its bottom analysis section and moves palette, scale and opacity from Layers into a dropdown opened by the compact top-left colorbar. Collapsed legend content is limited to colors, numeric ticks and the unit. Existing removed finder, variable search, region and grid visibility controls stay removed.
+The selected MarineCast mock is the privately retained reference image. A durable exact copy is `reference.png` in the evidence folder below. The subsequent user instruction explicitly removes its bottom analysis section and moves palette, scale and opacity from Layers into a dropdown opened by the compact top-left colorbar. Collapsed legend content is limited to colors, numeric ticks and the unit. Existing removed finder, variable search, region and grid visibility controls stay removed.
 
 Dropdown source: https://21st.dev/@kokonutd/components/profile-dropdown. Opened its actual interactive preview and expanded the profile trigger. Reused the separate rounded trigger/menu structure, thin borders, soft shadow, spaced list items and selected treatment for scientific settings, without account/profile content or a new dependency.
 
