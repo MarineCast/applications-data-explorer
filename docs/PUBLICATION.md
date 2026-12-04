@@ -1,9 +1,7 @@
-# Completed frontend publication
+# October 2026 synthetic frontend publication
 
-This feature branch consolidates the completed October 2026 synthetic frontend, reference-based homepage, and homepage grid-motion implementation into a new commit based on the initial GitHub main revision. The original local branches and later active design work remain separate and unchanged. The consolidated source is identical to the completed implementation; only evidence/provenance documentation was made portable.
+The October 8 source snapshot combined the synthetic Explorer, reference-based homepage and homepage grid motion. Its fixture code, approved artwork and QA notes were published together. The user’s original reference and private review captures were retained separately. [Published snapshot](https://github.com/MarineCast/applications-data-explorer/tree/0f33169)
 
-The application contains deterministic synthetic fixture code and user-approved UI artwork. No real MarineCast products, vessel/sightings records, private references/captures, credentials, build outputs, installed dependencies, or workstation paths are included. The optional MapTiler key remains empty in the example configuration.
+The artwork record preserves the generation prompts. The historical font and its license were retired together during the October 24 cleanup. [Artwork history](../public/assets/home/ARTWORK.md) · [Cleanup record](qa/cleanup.md)
 
-Artwork origin and exact generation prompts are documented in [ARTWORK.md](../public/assets/home/ARTWORK.md). The bundled font retains its original [OFL license](../public/assets/home/OFL.txt). Historical QA findings and verification limits are preserved, with private evidence locations removed.
-
-Run the documented checks in [README.md](../README.md) to reproduce tests, lint, TypeScript and production-build validation. Visual captures may be regenerated from the local preview; the historical private review artifacts are not public download links.
+The current README documents the local source-backed readers, startup, and validation commands. [Explorer README](../README.md)

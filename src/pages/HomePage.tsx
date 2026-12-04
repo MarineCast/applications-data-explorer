@@ -1,162 +1,136 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  Map,
-  Database,
-  ChartNoAxesCombined,
-  Binoculars,
-  Activity,
-  X,
-  ArrowUpRight,
-  Thermometer,
-  Droplets,
-  Ship,
-  Eye,
-} from "lucide-react";
-import { features } from "../data/demo";
-import type { FeatureId } from "../data/demo";
-import HomeGridGlow from "../components/HomeGridGlow";
-import "./HomePage.css";
-export type ExplorerPage = "map" | "relationships" | "sightings" | "health";
-const featureIcons = {
-  temperature: Thermometer,
-  chlorophyll: Droplets,
-  traffic: Ship,
-  viewability: Eye,
-};
+import { useAppTheme } from '../theme/appTheme';
+import { flushSync } from 'react-dom';
+import HomeCardVisual from '../components/HomeCardVisual';
+import { useEffect, useRef, useState } from 'react';
+import { Layers, House, Network, Waves, Sun, Moon, Boxes, ArrowUpRight, CircleHelp, X } from 'lucide-react';
+import CoastalCinemagraph from '../components/CoastalPhotoBackground';
+import './HomePage.css';
+
+export type ExplorerPage = 'map' | 'viewshed' | 'relationships' | 'models' | 'forecasts' | 'health';
 const destinations = [
-  { page: "map" as const, label: "Map", icon: Map },
-  { page: "catalog" as const, label: "Data", icon: Database },
-  {
-    page: "relationships" as const,
-    label: "Analyze",
-    icon: ChartNoAxesCombined,
-  },
-  { page: "sightings" as const, label: "Sightings", icon: Binoculars },
-  { page: "health" as const, label: "Data Health", icon: Activity },
-];
-export default function HomePage({
-  onNavigate,
-}: {
-  onNavigate: (page: ExplorerPage, feature?: FeatureId) => void;
-}) {
-  const [catalogOpen, setCatalogOpen] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  { page: 'map', label: 'Features', description: 'Explore coastal data across the map.', Icon: Layers },
+  { page: 'relationships', label: 'Relationships', description: 'Compare patterns and connections.', Icon: Network },
+  { page: 'models', label: 'Models', description: 'Choose imputation or seasonal activity forecasts.', Icon: Boxes },
+] as const;
+
+export default function HomePage({ onNavigate }: { onNavigate: (page: ExplorerPage) => void }) {
+  const [entrance] = useState(() => {
+    try { return !window.sessionStorage.getItem('marinecast.home.entered'); } catch { return false; }
+  });
   useEffect(() => {
-    const current = dialog.current;
-    if (!current) return;
-    if (catalogOpen && !current.open) current.showModal();
-    else if (!catalogOpen && current.open) current.close();
-  }, [catalogOpen]);
-  return (
-    <main className="home-page" aria-label="MarineCast home">
-      <img
-        className="home-artwork"
-        src="/assets/home/marinecast-coastal-map.jpg"
-        width="1536"
-        height="1024"
-        alt="Illustrated Pacific Northwest coastline, evergreen forest and mountains blending into a blue hexagonal map of the Salish Sea. Decorative artwork, not a data layer."
-        fetchPriority="high"
-      />
-      <HomeGridGlow paused={catalogOpen} />
-      <div className="home-sidebar">
-        <header className="home-brand">
-          <div className="home-wordmark">
-            <img
-              src="/assets/home/marinecast-wave.png"
-              width="256"
-              height="128"
-              alt=""
-            />
-            <h1>MARINECAST</h1>
-          </div>
-          <p>OCEAN DATA&nbsp; FOR A WILDER TOMORROW</p>
-        </header>
-        <nav className="home-navigation" aria-label="Home navigation">
-          {destinations.map(({ page, label, icon: Icon }) =>
-            page === "catalog" ? (
-              <button
-                key={page}
-                onClick={() => setCatalogOpen(true)}
-                aria-haspopup="dialog"
-              >
-                <Icon size={22} strokeWidth={1.6} />
-                <span>{label}</span>
-              </button>
-            ) : (
-              <a
-                key={page}
-                href={`#${page}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(page);
-                }}
-                data-primary={page === "map" ? true : undefined}
-              >
-                <Icon size={22} strokeWidth={1.6} />
-                <span>{label}</span>
-              </a>
-            ),
-          )}
-        </nav>
-        <div className="home-mission">
-          <hr />
-          <p>
-            INTEGRATED DATA
-            <br />
-            FOR HEALTHIER OCEANS
-          </p>
-        </div>
+    try { window.sessionStorage.setItem('marinecast.home.entered', 'true'); } catch { /* Optional animation preference. */ }
+  }, []);
+  const enterDestination = (page: ExplorerPage) => {
+    if (page === 'map' && document.startViewTransition && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(() => flushSync(() => onNavigate(page)));
+    } else onNavigate(page);
+  };
+  const helpDialog = useRef<HTMLDialogElement>(null);
+  const [controlOpen, setControlOpen] = useState(false);
+  const controlPointer = useRef('');
+  const [hovered, setHovered] = useState(false);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelHoverTimer = () => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  const previewSidebar = (open: boolean) => {
+    cancelHoverTimer();
+    hoverTimer.current = setTimeout(() => {
+      setHovered(open);
+      hoverTimer.current = null;
+    }, open ? 150 : 300);
+  };
+  useEffect(() => () => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+  }, []);
+  const [theme, setTheme] = useAppTheme();
+  const [settledTheme, setSidebarTheme] = useState(theme);
+  const [sweep, setSweep] = useState(false);
+  const sidebarTheme = sweep ? settledTheme : theme;
+  const changeTheme = (next: 'light' | 'dark') => {
+    if (next === theme) return;
+    setSweep(true);
+    setTheme(next);
+  };
+  const compact = !controlOpen && !hovered;
+  const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
+  const toggle = useRef<HTMLButtonElement>(null);
+  const closeSidebar = () => {
+    cancelHoverTimer(); setControlOpen(false); setHovered(false); toggle.current?.focus();
+  };
+  return <main className={`home-page coastal-home ${compact ? 'rail-collapsed' : ''}`} data-theme={theme} data-sidebar-theme={sidebarTheme} aria-label="MarineCast home">
+    <CoastalCinemagraph theme={theme} sweep={sweep} onSweepComplete={() => { setSidebarTheme(theme); setSweep(false); }} />
+    <button className="coastal-theme-toggle" onClick={() => changeTheme(theme === 'dark' ? 'light' : 'dark')}
+      aria-label={theme === 'dark' ? 'Switch to day mode' : 'Switch to night mode'}
+      title={theme === 'dark' ? 'Switch to day mode' : 'Switch to night mode'}>
+      {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+    </button>
+    {!compact && <button className="coastal-sidebar-scrim" aria-label="Close sidebar" tabIndex={-1} onClick={closeSidebar} />}
+    <aside className="coastal-sidebar" aria-label="Home sidebar"
+      onPointerEnter={event => { if (event.pointerType === 'mouse') previewSidebar(true); }}
+      onPointerLeave={() => previewSidebar(false)} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setControlOpen(false);
+    }} onKeyDown={event => {
+      if (event.key === 'Tab') setControlOpen(true);
+      if (event.key === 'Escape' && !compact) { event.preventDefault(); closeSidebar(); }
+    }}>
+      <header className="coastal-brand">
+        <button className="coastal-brand-toggle" ref={toggle}
+          onPointerDown={event => { controlPointer.current = event.pointerType; }}
+          onClick={event => {
+            // Mouse navigation is hover-only; touch and keyboard retain an explicit control.
+            if (event.detail === 0 || controlPointer.current === 'touch' || controlPointer.current === 'pen') {
+              cancelHoverTimer(); setHovered(false); setControlOpen(open => !open);
+            }
+            controlPointer.current = '';
+          }} aria-label={toggleLabel}
+          aria-expanded={!compact} aria-controls="home-sidebar-navigation" title={toggleLabel}><Waves size={33} /></button><div><h1>MarineCast</h1><p>Data Atlas</p></div></header>
+      <nav id="home-sidebar-navigation" aria-label="Atlas destinations">
+        <a className="coastal-current" href="#home" aria-current="page" aria-label="Home" title="Home"><House size={21} /><span>Home</span></a>
+        {destinations.map(({ page, label, Icon }) => <button key={page} title={label}
+          aria-label={label} onClick={() => onNavigate(page)}>
+          <Icon size={21} /><span>{label}</span>
+        </button>)}
+      </nav>
+      <div className="coastal-sidebar-bottom">
+        <button className="coastal-help-toggle" aria-label="Help" title="Help" onClick={() => helpDialog.current?.showModal()}><CircleHelp size={21} aria-hidden="true" /></button>
+        <p>EXPLORE<br />UNDERSTAND<br />PROTECT</p>
       </div>
-      <footer className="home-demo-note">
-        Illustrative artwork · Synthetic demo · No data connected
-      </footer>
-      <dialog
-        ref={dialog}
-        className="home-catalog"
-        aria-labelledby="catalog-title"
-        onClose={() => setCatalogOpen(false)}
-        onCancel={() => setCatalogOpen(false)}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setCatalogOpen(false);
-        }}
-      >
-        <div className="home-catalog-heading">
-          <div>
-            <span className="eyebrow">DEMO CATALOG</span>
-            <h2 id="catalog-title">Explore demo data</h2>
-          </div>
-          <button
-            aria-label="Close data catalog"
-            onClick={() => setCatalogOpen(false)}
-            autoFocus
-          >
-            <X size={21} />
-          </button>
-        </div>
-        <p className="home-catalog-intro">
-          Four synthetic features to explore. Choose one to open it on the map.
-        </p>
-        <div className="home-catalog-products">
-          {features.map((f) => {
-            const Icon = featureIcons[f.id];
-            return (
-              <button key={f.id} onClick={() => onNavigate("map", f.id)}>
-                <Icon size={23} />
-                <span>
-                  <strong>{f.name}</strong>
-                  <small>
-                    {f.domain} · {f.unit} · {f.temporal ? "Monthly" : "Static"}
-                  </small>
-                </span>
-                <ArrowUpRight size={17} />
-              </button>
-            );
-          })}
-        </div>
-        <p className="home-catalog-note">
-          Local demo fixtures only. No product files or data API connected.
-        </p>
-      </dialog>
-    </main>
-  );
+    </aside>
+    <dialog ref={helpDialog} className="coastal-help-dialog" aria-labelledby="coastal-help-title" onClick={event => { if (event.target === event.currentTarget) helpDialog.current?.close(); }}>
+      <div className="coastal-help-content">
+        <form method="dialog"><button aria-label="Close help" autoFocus><X size={19} /></button></form>
+        <h2 id="coastal-help-title">Welcome to MarineCast</h2>
+        <p>Choose a card or open the sidebar to explore.</p>
+        <ul>
+          <li><strong>Features</strong> — explore coastal data on the map.</li>
+          <li><strong>Models</strong> — choose ecotype imputation or seasonal activity forecasts.</li>
+        </ul>
+        <p>Hover anywhere over the sidebar to open it; move away to close it. With touch or a keyboard, use the waves button to expand or collapse it.</p>
+        <p>The sun/moon button changes the scene. The play/pause button controls animation; stars brighten near your pointer at night.</p>
+      </div>
+    </dialog>
+    <nav className={`coastal-destination-cards ${entrance ? 'has-entrance' : ''}`} aria-label="Explore MarineCast">
+      {destinations.map(({ page, label, description, Icon }) => <a key={page} className={`coastal-destination-card portal-${page}`} onPointerMove={event => {
+        if (event.pointerType !== 'mouse') return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`);
+        event.currentTarget.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`);
+      }} aria-label={`${label}${page !== 'map' && page !== 'models' ? ' — Coming soon' : ''}`} href={`#${page}`} onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault(); enterDestination(page);
+      }}>
+        <HomeCardVisual kind={page} theme={theme} />
+        <span className="coastal-card-top">
+          <span className="coastal-card-icon"><Icon size={23} aria-hidden="true" /></span>
+          {(page !== 'map') && <span className="coastal-card-status">Coming soon</span>}
+          <ArrowUpRight className="coastal-card-arrow" size={17} aria-hidden="true" />
+        </span>
+        <h2>{label}</h2>
+        <p>{description}</p>
+        <span className="coastal-card-action">{page !== 'map' && page !== 'models' ? 'See what’s coming' : `Explore ${label}`} <ArrowUpRight size={14} aria-hidden="true" /></span>
+      </a>)}
+    </nav>
+  </main>;
 }

@@ -1,0 +1,435 @@
+{
+  "owner": "applications-data-explorer",
+  "task": "Ecotype imputation review page",
+  "checked": "2026-11-07",
+  "python": "3.14.6",
+  "sightings_sha256": "5c5f42f8fd0f28d97efdccf7f960f67fabeeee15f70ff6a51e64078482c1b9ec",
+  "observations": 73105,
+  "models": [
+    {
+      "model": "hourly-context:day_reference",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/hourly-context/run-20261107/unknown-weights.parquet",
+      "sha256": "3a752d4a0bd88e01ec9bb5cb1db8da7d4b8c73b581ddf9199cc18380422479f8",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "hourly-context:hourly_near",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/hourly-context/run-20261107/unknown-weights.parquet",
+      "sha256": "3a752d4a0bd88e01ec9bb5cb1db8da7d4b8c73b581ddf9199cc18380422479f8",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "hourly-context:hourly_layered",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/hourly-context/run-20261107/unknown-weights.parquet",
+      "sha256": "3a752d4a0bd88e01ec9bb5cb1db8da7d4b8c73b581ddf9199cc18380422479f8",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "hourly-context:hourly_guarded",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/hourly-context/run-20261107/unknown-weights.parquet",
+      "sha256": "3a752d4a0bd88e01ec9bb5cb1db8da7d4b8c73b581ddf9199cc18380422479f8",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "catalog-hourly:plus_weather_light",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/catalog-hourly/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba6b7977922ff3823834904d7f4c58b933762791a65cc339672d7ef359f4344",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "catalog-hourly:plus_ocean",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/catalog-hourly/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba6b7977922ff3823834904d7f4c58b933762791a65cc339672d7ef359f4344",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "catalog-hourly:plus_viewshed",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/catalog-hourly/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba6b7977922ff3823834904d7f4c58b933762791a65cc339672d7ef359f4344",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "catalog-hourly:blend_catalog",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/catalog-hourly/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba6b7977922ff3823834904d7f4c58b933762791a65cc339672d7ef359f4344",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "specialists:binary_control",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/specialists/run-20261107/unknown-weights.parquet",
+      "sha256": "5e94fefea9580660425a6794cddfc9cde0e0c31c8b0ca46e9ee9ebe61dc6449a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "specialists:binary_recalibrated",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/specialists/run-20261107/unknown-weights.parquet",
+      "sha256": "5e94fefea9580660425a6794cddfc9cde0e0c31c8b0ca46e9ee9ebe61dc6449a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "specialists:normalized",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/specialists/run-20261107/unknown-weights.parquet",
+      "sha256": "5e94fefea9580660425a6794cddfc9cde0e0c31c8b0ca46e9ee9ebe61dc6449a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "specialists:combined",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/specialists/run-20261107/unknown-weights.parquet",
+      "sha256": "5e94fefea9580660425a6794cddfc9cde0e0c31c8b0ca46e9ee9ebe61dc6449a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "specialists:raw_specialists",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/specialists/run-20261107/unknown-weights.parquet",
+      "sha256": "5e94fefea9580660425a6794cddfc9cde0e0c31c8b0ca46e9ee9ebe61dc6449a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "pooled-improvements:reference",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/pooled-improvements/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba479edba542c6b93362757d72c365772328180a3e675328a96d9a797af623a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "pooled-improvements:richer_neighbors",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/pooled-improvements/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba479edba542c6b93362757d72c365772328180a3e675328a96d9a797af623a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "pooled-improvements:contributor_time",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/pooled-improvements/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba479edba542c6b93362757d72c365772328180a3e675328a96d9a797af623a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "pooled-improvements:boosted",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/pooled-improvements/run-20261107/unknown-weights.parquet",
+      "sha256": "6ba479edba542c6b93362757d72c365772328180a3e675328a96d9a797af623a",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "contributor-evidence:parent_context",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/contributor-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "ea1b6d8219b5f09b43fdbc70e5ce841a896e8ac43f7619684c53ea2b73e68cce",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "contributor-evidence:contributor_context",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/contributor-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "ea1b6d8219b5f09b43fdbc70e5ce841a896e8ac43f7619684c53ea2b73e68cce",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "contributor-evidence:parent_nearby",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/contributor-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "ea1b6d8219b5f09b43fdbc70e5ce841a896e8ac43f7619684c53ea2b73e68cce",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "contributor-evidence:contributor_nearby",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/contributor-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "ea1b6d8219b5f09b43fdbc70e5ce841a896e8ac43f7619684c53ea2b73e68cce",
+      "rows": 9649,
+      "matched_current_unknowns": 9649,
+      "snapshot_matches": true
+    },
+    {
+      "model": "nearby-evidence:matched_source_time",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/nearby-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "530829838544cfb9c4626d3643041d5a399561a4a315b486ffe64d308b5aae3e",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "nearby-evidence:before_only",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/nearby-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "530829838544cfb9c4626d3643041d5a399561a4a315b486ffe64d308b5aae3e",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "nearby-evidence:before_after",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/nearby-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "530829838544cfb9c4626d3643041d5a399561a4a315b486ffe64d308b5aae3e",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "nearby-evidence:before_after_gap2",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/nearby-evidence/run-20261106/unknown-weights.parquet",
+      "sha256": "530829838544cfb9c4626d3643041d5a399561a4a315b486ffe64d308b5aae3e",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:stationary",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:context_time",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:source_time",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:source_time_report",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:local_source_time",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:source_time__hint_lr1",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:local_source_time__hint_lr1",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:source_time__hint_lr2",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:local_source_time__hint_lr2",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:source_time__hint_lr4",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "historical-regimes:local_source_time__hint_lr4",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/historical-regimes/run-20261106/unknown-weights.parquet",
+      "sha256": "56a16834336d4813390fed15bb205ddbc4802c1cd0b43673d05a607fc05154e9",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "rebuilt-viewshed:baseline",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/rebuilt-viewshed/run-20261106-rebuilt/unknown-ecotype-weights.parquet",
+      "sha256": "e1394267227274ead8e2eba36bedba7a4b92c8eb624a254503d30ac9c6358520",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    },
+    {
+      "model": "rebuilt-viewshed:viewshed",
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Modeling/OrcaCast/outputs/pod-type-imputation/rebuilt-viewshed/run-20261106-rebuilt/unknown-ecotype-weights.parquet",
+      "sha256": "e1394267227274ead8e2eba36bedba7a4b92c8eb624a254503d30ac9c6358520",
+      "rows": 9641,
+      "matched_current_unknowns": 9641,
+      "snapshot_matches": false
+    }
+  ],
+  "staging": [
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/dist",
+      "purpose": "single reused local build",
+      "expected_bytes": 12000000,
+      "cleanup": "retained local preview build"
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/imputation-preview.png",
+      "purpose": "small browser QA screenshot",
+      "expected_bytes": 2000000,
+      "cleanup": "retained review evidence"
+    },
+    {
+      "path": "/tmp/marinecast-imputation-build.log",
+      "purpose": "bounded build log",
+      "expected_bytes": 10000,
+      "cleanup": "retained for handoff"
+    }
+  ],
+  "sources": "Referenced in place; no bulk copies or deletion",
+  "validation": {
+    "frontend_tests": 22,
+    "python_imputation_tests": 4,
+    "existing_api_tests": 14,
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed; existing large chunk warning",
+    "desktop_browser": "map, model/source selection, unknown-only, uncertainty, both slider handles, point details verified"
+  },
+  "retained_files": [
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/imputation.py",
+      "sha256": "effa16e37c5b855e09a9a73b0f90e4b77b8d847f888c53b19b86549aaf280dcd",
+      "bytes": 6607
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/data/imputation.ts",
+      "sha256": "3243d6d158d5fabc7942119daabae07156746e05e42c3e1d12f021513cc84f23",
+      "bytes": 1695
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ImputationMap.tsx",
+      "sha256": "40bd3d32294068b97585a02316768d0692dbd44408616e66648c020daae8ed80",
+      "bytes": 4031
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.tsx",
+      "sha256": "6c630da99366c8de24004bb86eca136c1c34a49b73cb7a34f1e492866213717d",
+      "bytes": 11015
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.css",
+      "sha256": "c4fbeb7bfff2cd7dc4faeff28eba5efc7ca0afcf651dde04caa6ecdce8e5c1cb",
+      "bytes": 6253
+    },
+    {
+      "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/docs/qa/imputation-preview.png",
+      "sha256": "bff4484c631a6b230a2d0a68713861c0447bbe9a23d370b036c234f3960708f0",
+      "bytes": 173791
+    }
+  ],
+  "node": "v25.6.1",
+  "base_commit": "c233fb0e3b40d53417ec5231d7b58710ec47cae5",
+  "calendar_fit_update": {
+    "checked": "2026-11-08",
+    "frontend_tests": 25,
+    "adapter_tests": 5,
+    "fit_rows": 215,
+    "scored_variants": 30,
+    "browser": "monthly next, TWM Brier sorting, model selection, off restores full range; narrow viewport",
+    "files": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/scripts/imputation.py",
+        "sha256": "020dde278ddfcb7cab2248283dcbeb445b932d697a3b37946f5ec15b803bce8f"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.tsx",
+        "sha256": "82ebd51b61c5c69c10c98ab1ef2f0e98620fc8c41bc214071785e9d7d4bfe012"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.css",
+        "sha256": "969f18357cba7976ea019d485e77d07103c8321ecda326673561ba46ffafe64b"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/data/imputationTime.ts",
+        "sha256": "6d348033550e65a2fd171c070bb6195f53ad9485e2c789f5a4d1d3984d456b76"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ImputationTimeStepper.tsx",
+        "sha256": "d485b8ffea84a2363a21d97567edca44a53166a3150b94e1e717cb8680d16e9d"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ImputationFitDialog.tsx",
+        "sha256": "390dd53069e20c0f2feaaf8956252404cc87a2677b329f8296f7ecb3d134eb95"
+      }
+    ]
+  },
+  "playback_table_update": {
+    "checked": "2026-11-08",
+    "tests": 4,
+    "browser": "monthly 2x playback advanced to June 2010, pause, Brier header sort, row-opened details verified",
+    "files": [
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ImputationTimeStepper.tsx",
+        "sha256": "e48c0cfc13fc56f4c5cf9a356edbc2d78a512bc15dd59082e22a03e3f6dc6c46"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/components/ImputationFitDialog.tsx",
+        "sha256": "4c17bdf29bf58d2fd24fed5fbb68041463e9a2e03abc45208bdab698c3cbe61c"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.tsx",
+        "sha256": "77dec3469b5b6282c31ae68978abd06fb316338b0ac48e9bb85bb9175a9d8d6e"
+      },
+      {
+        "path": "/Users/tylerstevenson/Documents/Code_Repos/MarineCast/Applications/applications-data-explorer/src/pages/ImputationPage.css",
+        "sha256": "9db254e12163bc402e4344319b830a0a22db6f7437137d7dcd503058358fe43e"
+      }
+    ]
+  }
+}

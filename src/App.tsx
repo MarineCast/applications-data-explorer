@@ -1,28 +1,38 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   House,
-  Menu,
-  X,
+  Sun,
+  Moon,
+  Boxes,
   Waves,
   Map,
   GitCompareArrows,
-  Fish,
   ShieldCheck,
   ArrowUpRight,
 } from "lucide-react";
 import HomePage from "./pages/HomePage";
 import type { ExplorerPage } from "./pages/HomePage";
-import type { FeatureId } from "./data/demo";
-import MapPage from "./pages/MapPage";
-import RelationshipsPage from "./pages/RelationshipsPage";
-import SightingsPage from "./pages/SightingsPage";
-import HealthPage from "./pages/HealthPage";
+const MapPage = lazy(() => import("./pages/MapPage"));
+const RelationshipsPage = lazy(() => import("./pages/RelationshipsPage"));
+import { preloadGeographicMap } from "./data/geographicRenderer";
+const ModelsPage = lazy(() => import("./pages/ModelsPage"));
+import { useAppTheme } from "./theme/appTheme";
+import "./theme/FeatureTheme.css";
+const HealthPage = lazy(() => import("./pages/HealthPage"));
+import PageBoundary from "./components/PageBoundary";
 type Page = "home" | ExplorerPage;
 function pageFromHash(): Page {
-  const hash = window.location.hash.slice(1);
-  return ["home", "map", "relationships", "sightings", "health"].includes(hash)
+  const hash = window.location.hash.slice(1).split("?")[0];
+  if (hash === "forecasts") return "models";
+  if (hash === "viewshed" || hash === "sightings") return "map";
+  return ["home", "map", "relationships", "models", "forecasts", "health"].includes(hash)
     ? (hash as Page)
     : "home";
+}
+function normalizeLegacyHash() {
+  if (window.location.hash.slice(1).split("?")[0] === "forecasts") window.history.replaceState(null, "", "#models?view=forecasts");
+  if (window.location.hash === "#viewshed") window.history.replaceState(null, "", "#map?layer=viewshed");
+  else if (window.location.hash.slice(1).split("?")[0] === "sightings") window.history.replaceState(null, "", "#map");
 }
 const pages = [
   {
@@ -33,36 +43,73 @@ const pages = [
   },
   {
     id: "map" as const,
-    name: "Map",
+    name: "Features",
     description: "Explore features across the water",
     icon: Map,
   },
   {
     id: "relationships" as const,
     name: "Relationships",
-    description: "Compare features and distributions",
+    description: "Explore support-aware feature associations",
     icon: GitCompareArrows,
   },
   {
-    id: "sightings" as const,
-    name: "Sightings",
-    description: "Inspect synthetic observation context",
-    icon: Fish,
+    id: "models" as const,
+    name: "Models",
+    description: "Explore imputation and seasonal forecasts",
+    icon: Boxes,
   },
   {
     id: "health" as const,
-    name: "Data health",
+    name: "Data Health",
     description: "Review coverage and provenance",
     icon: ShieldCheck,
   },
 ];
 export default function App() {
+  const [theme, setTheme] = useAppTheme();
+  useEffect(() => {
+    document.documentElement.dataset.appTheme = theme;
+    return () => { delete document.documentElement.dataset.appTheme; };
+  }, [theme]);
   const [page, setPage] = useState<Page>(pageFromHash);
+  useEffect(() => { if (page === "map") preloadGeographicMap(); }, [page]);
   const [open, setOpen] = useState(false);
-  const [mapFeature, setMapFeature] = useState<FeatureId>("temperature");
+  const navigationRoot = useRef<HTMLDivElement>(null);
+  const navigationTrigger = useRef<HTMLButtonElement>(null);
+  const focusNavigation = useRef(false);
+  const hoverClose = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverClose.current), []);
+  useEffect(() => {
+    if (!open) return;
+    if (focusNavigation.current) {
+      navigationRoot.current?.querySelector<HTMLButtonElement>("nav button")?.focus();
+      focusNavigation.current = false;
+    }
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navigationRoot.current?.contains(event.target)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        navigationTrigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      window.clearTimeout(hoverClose.current);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  const [mapEntry, setMapEntry] = useState(() => window.location.hash === "#viewshed" || window.location.hash === "#map?layer=viewshed" ? "viewshed" : undefined);
+  useEffect(() => { normalizeLegacyHash(); }, []);
   useEffect(() => {
     const update = () => {
+      normalizeLegacyHash();
       setPage(pageFromHash());
+      setMapEntry(window.location.hash === "#viewshed" || window.location.hash === "#map?layer=viewshed" ? "viewshed" : undefined);
       setOpen(false);
     };
     window.addEventListener("hashchange", update);
@@ -72,90 +119,112 @@ export default function App() {
       window.removeEventListener("popstate", update);
     };
   }, []);
-  const navigate = (next: Page, feature?: FeatureId) => {
-    if (next === "map") setMapFeature(feature ?? "temperature");
-    if (window.location.hash !== `#${next}`)
-      window.history.pushState(null, "", `#${next}`);
-    setPage(next);
+  const navigate = (next: Page) => {
+    const hash = next === "viewshed" ? "#map?layer=viewshed" : `#${next}`;
+    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+    setMapEntry(next === "viewshed" ? "viewshed" : undefined);
+    setPage(next === "viewshed" ? "map" : next);
     setOpen(false);
   };
-  if (page === "home") return <HomePage onNavigate={navigate} />;
+  const [mapHeaderHost, setMapHeaderHost] = useState<HTMLDivElement | null>(null);
+  const atlasPage = page === "map";
   return (
-    <div className={`app ${page === "map" ? "map-mode" : ""}`}>
-      <header className="app-header">
-        <button
-          className="menu-button"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-          aria-controls="main-navigation"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-        <a
-          className="brand"
-          href="#home"
-          aria-label="MarineCast home"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("home");
+    <div data-app-theme={theme} className={`app unified-shell ${page === "home" ? "home-mode" : ""} ${atlasPage ? "map-mode" : ""} `}>
+      {page !== "home" && <header className="app-header">
+        <div
+          className="brand-navigation"
+          ref={navigationRoot}
+          onMouseEnter={() => window.clearTimeout(hoverClose.current)}
+          onFocus={() => window.clearTimeout(hoverClose.current)}
+          onMouseLeave={(event) => {
+            if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+            if (open && !navigationRoot.current?.querySelector("nav")?.contains(document.activeElement)) {
+              window.clearTimeout(hoverClose.current);
+              hoverClose.current = window.setTimeout(() => setOpen(false), 140);
+            }
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
           }}
         >
-          <Waves size={27} />
-          <span>
-            MarineCast <small>Explorer</small>
-          </span>
-        </a>
-        <span className="header-divider" />
-        <span className="current-page">
-          {pages.find((p) => p.id === page)?.name}
-        </span>
-        <span className="demo-status">
-          <i /> Synthetic demo <span>· No data connected</span>
-        </span>
-      </header>
-      {open && (
-        <>
           <button
-            className="nav-backdrop"
-            aria-label="Dismiss navigation"
-            onClick={() => setOpen(false)}
-          />
-          <nav
-            className="navigation panel"
-            id="main-navigation"
-            aria-label="Main navigation"
+            className="wave-navigation"
+            ref={navigationTrigger}
+            aria-label="Page navigation"
+            title="Explore MarineCast"
+            aria-expanded={open}
+            aria-controls="main-navigation"
+            onMouseEnter={() => setOpen(true)}
+            onClick={() => setOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                const first = navigationRoot.current?.querySelector<HTMLButtonElement>("nav button");
+                if (first) first.focus();
+                else { focusNavigation.current = true; setOpen(true); }
+              }
+            }}
           >
-            <span className="eyebrow">EXPLORE</span>
-            {pages.map((p) => (
-              <button
-                key={p.id}
-                aria-current={page === p.id ? "page" : undefined}
-                onClick={() => {
-                  navigate(p.id);
-                }}
-              >
-                <p.icon size={21} />
-                <span>
-                  <strong>{p.name}</strong>
-                  <small>{p.description}</small>
-                </span>
-                {page === p.id && <ArrowUpRight size={16} />}
-              </button>
-            ))}
-            <div className="nav-footer">Local fixtures only · v0.1</div>
-          </nav>
-        </>
-      )}
-      {page === "map" ? (
-        <MapPage initialFeature={mapFeature} />
+            <Waves size={33} />
+          </button>
+          <a
+            className="brand"
+            href="#home"
+            aria-label="MarineCast home"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("home");
+            }}
+          >
+            <span>
+              MarineCast{" "}
+              <small>Data Atlas</small>
+            </span>
+          </a>
+          {open && (
+            <nav
+              className="navigation panel"
+              id="main-navigation"
+              aria-label="Main navigation"
+            >
+              <span className="eyebrow">EXPLORE</span>
+              {pages.map((p) => (
+                <button
+                  key={p.id}
+                  aria-current={page === p.id ? "page" : undefined}
+                  onClick={() => {
+                    navigate(p.id);
+                  }}
+                >
+                  <p.icon size={21} />
+                  <span>
+                    <strong>{p.name}</strong>
+                    <small>{p.description}</small>
+                  </span>
+                  {page === p.id && <ArrowUpRight size={16} />}
+                </button>
+              ))}
+            </nav>
+          )}
+        </div>
+        {(page === "map" || page === "relationships") && <div className={page === "map" ? "data-map-header-host" : "rel-header-host"} ref={setMapHeaderHost} />}
+        <button className="app-theme-toggle" aria-label={theme === 'dark' ? 'Switch to day mode' : 'Switch to night mode'} title={theme === 'dark' ? 'Switch to day mode' : 'Switch to night mode'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+        </button>
+      </header>}
+      <PageBoundary key={page}><Suspense fallback={<main className="panel" role="status">Loading page…</main>}>
+      {page === "home" ? (
+        <HomePage onNavigate={navigate} />
+      ) : page === "map" ? (
+        <MapPage key={mapEntry ?? "features"} headerHost={mapHeaderHost} initialDomain={mapEntry} />
       ) : page === "relationships" ? (
-        <RelationshipsPage />
-      ) : page === "sightings" ? (
-        <SightingsPage />
+        <RelationshipsPage headerHost={mapHeaderHost} />
+      ) : page === "models" ? (
+        <ModelsPage />
       ) : (
         <HealthPage />
       )}
+      </Suspense></PageBoundary>
     </div>
   );
 }

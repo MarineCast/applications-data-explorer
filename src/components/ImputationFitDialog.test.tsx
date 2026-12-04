@@ -1,0 +1,20 @@
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import { it, expect, vi, afterEach } from 'vitest';
+import ImputationFitDialog from './ImputationFitDialog';
+afterEach(()=>vi.unstubAllGlobals());
+it('ranks saved scores, keeps unavailable values missing, and selects models',async()=>{
+  const models = ['a','b','c'].map(id=>({id:`hourly-context:${id}`,name:`Model ${id}`,family:'hourly-context',run:'run-1',scope:'conditional' as const}));
+  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({scope:'Saved test scope',rows:[{model:models[0].id,source:'Overall',target:'SRKW / transient',logLoss:.3,brier:.1,bias:.02,records:10,dates:4,srkw:8,transient:2,file:'scores.csv',sha256:'hash'},{model:models[1].id,source:'Overall',target:'SRKW / transient',logLoss:.2,brier:.15,bias:-.01,records:10,dates:4,srkw:8,transient:2,file:'scores.csv',sha256:'hash'}]})})));
+  const select=vi.fn();render(<ImputationFitDialog models={models} selected={models[0].id} onSelect={select} onClose={()=>{}}/>);
+  const table=await screen.findByRole('table');
+  expect(within(table).getAllByRole('button', {name:/Details for/})[0]).toHaveTextContent('Model b');
+  fireEvent.click(screen.getByRole('button',{name:/^Brier/}));
+  expect(within(table).getAllByRole('button', {name:/Details for/})[0]).toHaveTextContent('Model a');
+  expect(screen.getByText(/No matching evaluation/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:/^Brier/}));
+  expect(within(table).getAllByRole('button', {name:/Details for/})[0]).toHaveTextContent('Model b');
+  expect(within(table).getAllByRole('button', {name:/Details for/}).at(-1)).toHaveTextContent('Model c');
+  fireEvent.click(screen.getByRole('button',{name:'Details for Model b'}));
+  expect(select).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Use this model on the map'}));expect(select).toHaveBeenCalledWith(models[1].id);
+});
