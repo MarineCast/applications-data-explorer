@@ -49,6 +49,47 @@ def read_bound(signature, columns):
     return table, digest
 
 
+def output_receipt(item, digest, size):
+    path = item['path']
+    names = ('staging-manifest.json', 'manifest.json') if item['family'] == 'rebuilt-viewshed' else ('manifest.json',)
+    for name in names:
+        try:
+            metadata = json.loads((path.parent / name).read_text())
+            break
+        except FileNotFoundError:
+            continue
+    else:
+        return {}, 'unrecorded'
+    if not isinstance(metadata, dict):
+        raise ValueError('Invalid imputation run manifest')
+    inventories = [metadata[key] for key in ('artifacts', 'retained_files') if key in metadata]
+    if not inventories:
+        return metadata, 'unrecorded'
+    # Producers record absolute workstation paths. Keep the family and run when
+    # comparing relocated paths so a sibling run cannot stand in for this export.
+    run_path = Path(item['family'], item['run'], path.name)
+    matches = []
+    for inventory in inventories:
+        if not isinstance(inventory, list):
+            raise ValueError('Invalid imputation output inventory')
+        for record in inventory:
+            if not isinstance(record, dict) or not isinstance(record.get('path'), str):
+                raise ValueError('Invalid imputation artifact record')
+            recorded = Path(record['path'])
+            if recorded in (Path(path.name), run_path) or (
+                recorded.is_absolute() and recorded.parts[-3:] == run_path.parts
+            ):
+                matches.append(record)
+    if len(matches) != 1:
+        raise ValueError('Expected one manifest entry for the selected imputation output')
+    record = matches[0]
+    if record.get('sha256') != digest:
+        raise ValueError('Selected imputation output SHA-256 disagrees with its run manifest')
+    if 'bytes' in record and (type(record['bytes']) is not int or record['bytes'] != size):
+        raise ValueError('Selected imputation output size disagrees with its run manifest')
+    return metadata, 'verified'
+
+
 def probability(value):
     if value is None:
         return None
@@ -150,7 +191,9 @@ class ImputationStore:
         if item is None:
             raise KeyError(model)
         columns = ['event_id', 'ecotype_detail', item['srkw'], item['transient']]
-        table, digest = read_bound(token(item['path']), columns)
+        signature = token(item['path'])
+        table, digest = read_bound(signature, columns)
+        metadata, binding = output_receipt(item, digest, signature[3])
         rows, seen = [], set()
         for row in table.to_pylist():
             if row['event_id'] in seen or row['ecotype_detail'].upper() != 'UNKNOWN':
@@ -160,14 +203,12 @@ class ImputationStore:
             if item['scope'] == 'conditional' and s is not None and t is not None and abs(s + t - 1) > 1e-6:
                 raise ValueError('Conditional weights must sum to one')
             rows.append({'event_id': row['event_id'], 'srkw': s, 'transient': t})
-        manifest = item['path'].parent / 'manifest.json'
-        metadata = json.loads(manifest.read_text()) if manifest.exists() else {}
         inputs = metadata.get('inputs', [])
         input_hashes = {item['sha256'] for item in inputs if isinstance(item, dict) and isinstance(item.get('sha256'), str)}
         matches = bool(input_hashes) and self.sightings.exists() and source_digest(token(self.sightings)) in input_hashes
         return {'model': model, 'rows': rows, 'sha256': digest, 'file': str(item['path']),
                 'runStatus': metadata.get('status', 'unrecorded'), 'scope': item['scope'],
-                'inputs': inputs, 'sightingsSnapshotMatches': matches}
+                'inputs': inputs, 'sightingsSnapshotMatches': matches, 'outputBinding': binding}
 
 
 def imputation_router(data, models):

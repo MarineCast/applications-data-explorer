@@ -4,9 +4,10 @@ import ImputationPage from './ImputationPage';
 vi.mock('../components/ImputationMap', () => ({default: ({rows,onSelect}: {rows: {event_id:string}[];onSelect:(id:string)=>void}) => <button onClick={()=>onSelect(rows[0].event_id)}>Map with {rows.length} reports</button>}));
 afterEach(()=>vi.unstubAllGlobals());
 it('filters dates and source, joins by identity, and preserves unknown labels in the inspector', async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url:string) => ({ok:true,json:async()=>url.includes('catalog') ? {models:[{id:'hourly-context:hourly_layered',name:'Layered hourly context',family:'hourly-context',run:'run-20261107',scope:'conditional'}]} : url.includes('observations') ? {rows:[{event_id:'a',source:'TWM',native_date:'2010-01-01',ecotype_detail:'UNKNOWN',latitude:48,longitude:-123},{event_id:'b',source:'CWR',native_date:'2012-01-01',ecotype_detail:'SRKW',latitude:48,longitude:-123}]} : {model:'hourly-context:hourly_layered',rows:[{event_id:'a',srkw:.8,transient:.2}],file:'fixture',sha256:'hash',scope:'conditional',runStatus:'complete'}})));
+  vi.stubGlobal('fetch', vi.fn(async (url:string) => ({ok:true,json:async()=>url.includes('catalog') ? {models:[{id:'hourly-context:hourly_layered',name:'Layered hourly context',family:'hourly-context',run:'run-20261107',scope:'conditional'}]} : url.includes('observations') ? {rows:[{event_id:'a',source:'TWM',native_date:'2010-01-01',ecotype_detail:'UNKNOWN',latitude:48,longitude:-123},{event_id:'b',source:'CWR',native_date:'2012-01-01',ecotype_detail:'SRKW',latitude:48,longitude:-123}]} : {model:'hourly-context:hourly_layered',rows:[{event_id:'a',srkw:.8,transient:.2}],file:'fixture',sha256:'hash',scope:'conditional',runStatus:'unrecorded',outputBinding:'unrecorded'}})));
   render(<ImputationPage/>);
   await screen.findByRole('button',{name:'Map with 2 reports'});
+  expect(screen.getByText('Unverified weights. This run has no recorded output checksum.')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Range end'),{target:{value:Date.parse('2011-01-01')/86400000}});
   await screen.findByRole('button',{name:'Map with 1 reports'});
   const selectedEnd = screen.getByLabelText('Range end');

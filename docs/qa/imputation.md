@@ -26,6 +26,15 @@ checked for changes during reading, and retained in a bounded 12-entry Arrow cac
 Unknown model IDs cannot become paths. Duplicate identities, non-unknown export
 labels, invalid probabilities and noncomplementary conditional pairs fail closed.
 
+As of December 3, 2026, `/weights` compares the selected file's SHA-256 and any
+recorded byte count with its run manifest. The reader accepts the older
+`retained_files` inventory and the rebuilt Viewshed run's `staging-manifest.json`.
+An inventory must identify exactly one matching export. An absent entry, duplicate,
+invalid record or mismatch returns HTTP 503 before scores reach the browser.
+A legacy copy without an output inventory remains readable with
+`outputBinding=unrecorded` and a visible warning. A verified output has
+`outputBinding=verified`. The sightings input is checked independently.
+
 The browser joins by event_id and only applies weights to currently UNKNOWN reports.
 Known SRKW, transient, NRKW and observed mixed labels remain untouched. Missing
 weights remain unknown. Older/unverified input snapshots are explicitly identified;

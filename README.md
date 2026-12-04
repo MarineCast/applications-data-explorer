@@ -25,7 +25,9 @@ independent. See [imputation review contract and QA](docs/qa/imputation.md).
 
 The read-only `/api/imputation/catalog`, `/observations`, and `/weights?model=…`
 endpoints consume canonical sightings plus named retained OrcaCast unknown-weight
-exports. `MARINECAST_IMPUTATION_ROOT` optionally selects the imputation output root;
+exports. The weights reader verifies output SHA-256 against the selected run's
+inventory. A discrepancy makes the model unavailable. Legacy exports without
+an inventory carry an unverified-weights notice. `MARINECAST_IMPUTATION_ROOT` optionally selects the imputation output root;
 the default is `../../Modeling/OrcaCast/outputs/pod-type-imputation`. No evaluation
 cases, model refitting, source-label edits, or presence forecasts are involved.
 

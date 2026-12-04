@@ -1,3 +1,6 @@
+import hashlib
+import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,6 +37,50 @@ class ImputationTests(unittest.TestCase):
         result = self.store.weights('hourly-context:hourly_layered')
         self.assertEqual(result['rows'], [dict(event_id='a', srkw=.8, transient=.2)])
         self.assertEqual(len(result['sha256']), 64)
+        self.assertEqual(result['outputBinding'], 'unrecorded')
+
+    def test_output_receipt_accepts_recorded_paths_and_inventory_names(self):
+        self.write()
+        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        standard = self.path.parent / 'manifest.json'
+        for key, path in [('artifacts', self.path.name), ('retained_files', '/previous/models/hourly-context/run-20261107/' + self.path.name)]:
+            standard.write_text(json.dumps({key: [dict(path=path, sha256=digest, bytes=self.path.stat().st_size)]}))
+            result = self.store.weights('hourly-context:hourly_layered')
+            self.assertEqual((result['outputBinding'], result['sightingsSnapshotMatches']), ('verified', False))
+        standard.write_text(json.dumps({'status': 'legacy'}))
+        self.assertEqual(self.store.weights('hourly-context:hourly_layered')['outputBinding'], 'unrecorded')
+
+    def test_rebuilt_viewshed_uses_its_staging_manifest(self):
+        path = self.root / 'models/rebuilt-viewshed/run-20261106-rebuilt/unknown-ecotype-weights.parquet'
+        path.parent.mkdir(parents=True)
+        pq.write_table(pa.Table.from_pylist([dict(event_id='a', ecotype_detail='UNKNOWN',
+            P_SRKW_CONDITIONAL=.7, P_TRANSIENT_CONDITIONAL=.3)]), path)
+        record = dict(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        (path.parent / 'staging-manifest.json').write_text(json.dumps({'artifacts': [record]}))
+        self.assertEqual(self.store.weights('rebuilt-viewshed:baseline')['outputBinding'], 'verified')
+
+    def test_unusable_recorded_outputs_return_503_even_when_input_matches(self):
+        self.write()
+        sightings = self.store.sightings
+        sightings.parent.mkdir(parents=True)
+        pq.write_table(pa.Table.from_pylist([{'event_id': 'a'}]), sightings)
+        record = dict(path=str(self.path), sha256=hashlib.sha256(self.path.read_bytes()).hexdigest())
+        receipt = dict(inputs=[dict(path=str(sightings), sha256=hashlib.sha256(sightings.read_bytes()).hexdigest())])
+        manifest = self.path.parent / 'manifest.json'
+        with patch.dict(os.environ, MARINECAST_IMPUTATION_ROOT=str(self.root / 'models')):
+            client = self.enterContext(TestClient(create_app(Sources(self.root / 'data', self.root / 'public', self.root / 'study.json'))))
+        url = '/api/imputation/weights?model=hourly-context:hourly_layered'
+        manifest.write_text(json.dumps({**receipt, 'artifacts': [record]}))
+        self.assertTrue(client.get(url).json()['sightingsSnapshotMatches'])
+        for inventory in [[], {}, [record, record], [dict(record, bytes=0)], [dict(record, path='/elsewhere/other/run-20261107/' + self.path.name)]]:
+            with self.subTest(inventory=inventory):
+                manifest.write_text(json.dumps({**receipt, 'artifacts': inventory}))
+                self.assertEqual(client.get(url).status_code, 503)
+        manifest.write_text(json.dumps({**receipt, 'artifacts': [record]}))
+        self.write(hourly_layered__mean=.5, hourly_layered__p_transient=.5)
+        response = client.get(url)
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('SHA-256', response.json()['detail'])
 
     def test_reject_known_labels_invalid_pairs_and_unregistered_paths(self):
         for change in [dict(ecotype_detail='SRKW'), dict(hourly_layered__mean=1.2), dict(hourly_layered__p_transient=.6)]:

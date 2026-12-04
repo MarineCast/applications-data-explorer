@@ -1,7 +1,7 @@
 export interface Observation { event_id: string; source: string; native_date: string | null; ecotype_detail: string; latitude: number | null; longitude: number | null }
 export interface Weight { event_id: string; srkw: number | null; transient: number | null }
 export interface ImputationModel { id: string; name: string; family: string; run: string; scope: 'conditional' | 'independent' }
-export interface WeightResult { model: string; rows: Weight[]; sha256: string; file: string; scope: string; runStatus: string; sightingsSnapshotMatches?: boolean }
+export interface WeightResult { model: string; rows: Weight[]; sha256: string; file: string; scope: string; runStatus: string; sightingsSnapshotMatches?: boolean; outputBinding: 'verified' | 'unrecorded' }
 export type Focus = 'both' | 'srkw' | 'transient' | 'uncertain';
 export const colors = { srkw: '#007f91', transient: '#d66a32', uncertain: '#9169b1', unknown: '#7c8991', other: '#b0a26c' };
 export function category(row: Observation, weight?: Weight) {
